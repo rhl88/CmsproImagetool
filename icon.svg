@@ -24,17 +24,16 @@
         fill="none" stroke="#000000" stroke-opacity="0.08" stroke-width="1.5"/>
 
   <!-- 图片框 -->
-  <rect x="11" y="8.6" width="26" height="18.8" rx="3.4"
-        fill="#ffffff" fill-opacity="0.12"
+  <rect x="9.6" y="14.6" width="28.8" height="18.8" rx="3.2"
+        fill="#ffffff" fill-opacity="0.13"
         stroke="#ffffff" stroke-opacity="0.95" stroke-width="1.8"/>
 
-  <!-- 太阳 -->
-  <circle cx="31.6" cy="13.9" r="1.7" fill="#ffffff" fill-opacity="0.95"/>
+  <!-- 太阳 + 双峰 -->
+  <circle cx="33.2" cy="18.8" r="1.5" fill="#ffffff" fill-opacity="0.95"/>
+  <path d="M13.6 30.6 L18 24.6 L22.4 30.6 Z" fill="#ffffff" fill-opacity="0.95"/>
+  <path d="M20.8 30.6 L23.4 27 L26 30.6 Z" fill="#ffffff" fill-opacity="0.95"/>
 
-  <!-- 山：两座实心山峰，底边共线形成地平线 -->
-  <path d="M14.8 25.4 L20.4 17.6 L26 25.4 Z" fill="#ffffff" fill-opacity="0.95"/>
-  <path d="M23.4 25.4 L27.6 20.2 L31.8 25.4 Z" fill="#ffffff" fill-opacity="0.95"/>
-
-  <!-- 压缩：向下箭头 -->
-  <path d="M22 29.7 H26 V34.1 H29 L24 39.5 L19 34.1 H22 Z" fill="#ffffff"/>
+  <!-- 上下压紧：箭头贴住框边 -->
+  <path d="M24 14 L20 9.8 H21.8 V5.4 H26.2 V9.8 H28 Z" fill="#ffffff"/>
+  <path d="M24 34 L28 38.2 H26.2 V42.6 H21.8 V38.2 H20 Z" fill="#ffffff"/>
 </svg>
