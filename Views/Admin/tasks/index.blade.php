@@ -95,6 +95,21 @@
         .it-badge.done { background: #e8ffea; color: #12a150; }
         .it-badge.rolled_back { background: #f2f3f5; color: #6b7684; }
         .it-ref { font-size: 12px; color: #576b95; cursor: help; border-bottom: 1px dashed #b6d4fe; }
+
+        /* ---------- 明细表附件列（与附件管理页保持一致的缩略图样式） ---------- */
+        .it-att { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .it-att > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .it-preview {
+            flex: 0 0 auto; width: 32px; height: 32px; object-fit: cover;
+            border-radius: 4px; border: 1px solid #eee; background: #fafafa; cursor: zoom-in;
+        }
+        .it-file-icon {
+            flex: 0 0 auto; width: 32px; height: 32px; display: flex;
+            align-items: center; justify-content: center;
+            border-radius: 4px; background: #f5f5f5; color: #999; font-size: 18px;
+        }
+        .it-size-cell { white-space: nowrap; }
+        .it-size-cell .save { color: #12a150; }
     </style>
 </head>
 <body>
@@ -591,24 +606,38 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
             text: { none: '暂无明细，请先扫描候选' },
             cols: [[
                 { field: 'id', title: 'ID', width: 70 },
-                { field: 'name', title: '附件', minWidth: 180 },
+                {
+                    field: 'name', title: '附件', minWidth: 240,
+                    templet: function (d) {
+                        // 已完成的用新地址（webp），其余用原图；预检阶段 new_url 指向的文件尚未生成，不能预览
+                        var src = (d.status === 'done' && d.new_url) ? d.new_url : d.old_url;
+                        var thumb = src
+                            ? '<img src="' + escapeHtml(src) + '" class="it-preview"'
+                              + ' onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';"'
+                              + '><div class="it-file-icon" style="display:none;"><i class="layui-icon layui-icon-picture"></i></div>'
+                            : '<div class="it-file-icon"><i class="layui-icon layui-icon-file"></i></div>';
+
+                        return '<div class="it-att">' + thumb
+                            + '<span title="' + escapeHtml(d.name) + '">' + escapeHtml(d.name) + '</span></div>';
+                    }
+                },
                 { field: 'app_id', title: '应用', width: 150 },
                 {
-                    field: 'old_ext', title: '格式', width: 110,
+                    field: 'old_ext', title: '格式', width: 100,
                     templet: function (d) { return d.old_ext + ' → ' + d.new_ext; }
                 },
                 {
-                    field: 'old_size', title: '体积', width: 170,
+                    field: 'old_size', title: '体积', width: 215,
                     templet: function (d) {
                         if (d.status === 'done' && d.new_size > 0) {
-                            return fmtSize(d.old_size) + ' → ' + fmtSize(d.new_size)
-                                + ' <span style="color:#12a150;">-' + d.saved_percent + '%</span>';
+                            return '<span class="it-size-cell">' + fmtSize(d.old_size) + ' → ' + fmtSize(d.new_size)
+                                + ' <span class="save">-' + d.saved_percent + '%</span></span>';
                         }
-                        return fmtSize(d.old_size);
+                        return '<span class="it-size-cell">' + fmtSize(d.old_size) + '</span>';
                     }
                 },
                 {
-                    field: 'reference_total', title: '引用', width: 90,
+                    field: 'reference_total', title: '引用', width: 85,
                     templet: function (d) {
                         if (!d.references || !d.references.length) {
                             return '<span class="it-muted">无</span>';
@@ -616,11 +645,11 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
                         var detail = d.references.map(function (r) {
                             return r.table + '.' + r.column + ' × ' + r.count;
                         }).join('\n');
-                        return '<span class="it-ref" title="' + detail + '">' + d.reference_total + ' 处</span>';
+                        return '<span class="it-ref" title="' + escapeHtml(detail) + '">' + d.reference_total + ' 处</span>';
                     }
                 },
                 {
-                    field: 'status', title: '状态', width: 100,
+                    field: 'status', title: '状态', width: 95,
                     templet: function (d) {
                         var map = {
                             pending: ['pending', '待预检'], ready: ['ready', '可压缩'],
@@ -641,33 +670,37 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
                         if (d.original_deleted === 1) {
                             text += (text ? '；' : '') + '原图已清理';
                         }
-                        return '<span style="font-size:12px;color:#6b7684;">' + text + '</span>';
-                    }
-                },
-                {
-                    title: '操作', width: 90, fixed: 'right',
-                    templet: function (d) {
-                        if (d.status === 'done' && d.original_deleted !== 1) {
-                            return '<a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="rollback">回滚</a>';
-                        }
-                        return '';
+                        return '<span style="font-size:12px;color:#6b7684;">' + escapeHtml(text) + '</span>';
                     }
                 }
             ]]
         });
-
-        table.on('tool(itemTable)', function (obj) {
-            if (obj.event !== 'rollback') { return; }
-
-            layer.confirm('把这条附件改回原图地址，并同步把已替换的业务引用改回去？', { icon: 3 }, function (index) {
-                layer.close(index);
-                $.post(API + '/rollback', { item_id: obj.data.id }, function (res) {
-                    layer.msg(res.message || (res.code === 0 ? '已回滚' : '回滚失败'), { icon: res.code === 0 ? 1 : 2 });
-                    if (res.code === 0) { tableIns.reload(); }
-                });
-            });
-        });
     }
+
+    function escapeHtml(value) {
+        return String(value === null || value === undefined ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    // 点击缩略图放大预览（委托绑定，兼容表格重载）
+    $(document).on('click', '.it-preview', function () {
+        var $img = $(this);
+        var name = $img.closest('.it-att').find('span').attr('title') || '图片预览';
+
+        layer.open({
+            type: 1,
+            title: escapeHtml(name),
+            area: ['auto', 'auto'],
+            maxWidth: 900,
+            maxHeight: 600,
+            content: '<div style="padding:10px;text-align:center;"><img src="' + escapeHtml($img.attr('src'))
+                + '" style="max-width:860px;max-height:560px;"></div>'
+        });
+    });
 
     loadEnv();
 });
