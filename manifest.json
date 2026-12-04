@@ -1,0 +1,133 @@
+{
+    "id": "cmspro.imagetool",
+    "name": "图片压缩",
+    "description": "批量扫描附件表中的图片，服务端转 WebP 压缩，执行前预检引用关系，压缩后同步更新附件记录与应用数据表中的图片地址",
+    "version": "1.0.0",
+    "author": "CmsPro",
+    "icon": "fa fa-compress",
+    "require": {
+        "php": ">=8.3",
+        "cmspro": ">=5.0.0"
+    },
+    "providers": [
+        "ServiceProvider"
+    ],
+    "install": "Install",
+    "menus": [
+        {
+            "title": "图片压缩",
+            "icon": "fa fa-compress",
+            "path": "/admin/cmspro/imagetool",
+            "code": "admin_cmspro_imagetool",
+            "order": 88,
+            "children": [
+                {
+                    "title": "压缩工作台",
+                    "icon": "fa fa-tachometer",
+                    "path": "/admin/cmspro/imagetool/index",
+                    "code": "admin_cmspro_imagetool_index",
+                    "order": 1
+                },
+                {
+                    "title": "任务记录",
+                    "icon": "fa fa-history",
+                    "path": "/admin/cmspro/imagetool/tasks",
+                    "code": "admin_cmspro_imagetool_tasks",
+                    "order": 2
+                },
+                {
+                    "title": "应用设置",
+                    "icon": "fa fa-cog",
+                    "path": "/admin/cmspro/imagetool/settings",
+                    "code": "admin_cmspro_imagetool_settings",
+                    "order": 3
+                }
+            ]
+        }
+    ],
+    "config_groups": [
+        {
+            "name": "imagetool_settings",
+            "title": "图片压缩设置",
+            "items": [
+                {
+                    "name": "min_size_kb",
+                    "title": "压缩体积阈值(KB)",
+                    "type": "number",
+                    "value": "200",
+                    "tips": "附件体积大于该值才进入压缩候选，默认 200KB"
+                },
+                {
+                    "name": "quality",
+                    "title": "WebP 质量",
+                    "type": "number",
+                    "value": "80",
+                    "tips": "0-100，数值越高画质越好体积越大，建议 75-85"
+                },
+                {
+                    "name": "delete_original",
+                    "title": "压缩后清理原图",
+                    "type": "switch",
+                    "value": "0",
+                    "tips": "开启后压缩成功即删除原图片文件，不可回滚；关闭则保留原图，占用双份空间但可随时回滚"
+                },
+                {
+                    "name": "max_pixels",
+                    "title": "最大像素数(万)",
+                    "type": "number",
+                    "value": "4000",
+                    "tips": "原图像素总数超过该值则跳过，避免服务端解码耗尽内存"
+                },
+                {
+                    "name": "skip_webp",
+                    "title": "跳过已是 WebP 的图片",
+                    "type": "switch",
+                    "value": "1",
+                    "tips": "开启后已是 WebP 格式的附件不再重复压缩"
+                },
+                {
+                    "name": "keep_exif_orientation",
+                    "title": "校正拍摄方向",
+                    "type": "switch",
+                    "value": "1",
+                    "tips": "读取 JPEG 的 EXIF 方向信息并烘焙进像素，避免手机竖拍照片压缩后横躺；本机未装 exif 扩展时由应用自行解析"
+                },
+                {
+                    "name": "scan_scope",
+                    "title": "引用扫描范围",
+                    "type": "select",
+                    "value": "auto",
+                    "options": [
+                        {
+                            "label": "按附件所属应用定位（推荐）",
+                            "value": "auto"
+                        },
+                        {
+                            "label": "全部应用数据表",
+                            "value": "all"
+                        }
+                    ],
+                    "tips": "auto：附件带 app_id 时只扫描该应用的 app_ 数据表，无 app_id 时扫描全部；all：始终扫描全部应用数据表"
+                }
+            ]
+        }
+    ],
+    "permissions": [
+        {
+            "code": "cmspro.imagetool.scan",
+            "name": "扫描与预检"
+        },
+        {
+            "code": "cmspro.imagetool.execute",
+            "name": "执行压缩"
+        },
+        {
+            "code": "cmspro.imagetool.rollback",
+            "name": "回滚压缩"
+        },
+        {
+            "code": "cmspro.imagetool.setting",
+            "name": "图片压缩设置"
+        }
+    ]
+}

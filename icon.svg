@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2fd6c4"/>
+      <stop offset="1" stop-color="#0fa892"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="48" height="48" rx="11" fill="url(#bg)"/>
+  <!-- 上方图片轮廓 -->
+  <path d="M12 14.5h24a2 2 0 0 1 2 2v7h-3v-6H15v6h-3v-7a2 2 0 0 1 2-2z" fill="#ffffff" opacity="0.92"/>
+  <circle cx="19" cy="19.5" r="2.1" fill="#ffffff" opacity="0.92"/>
+  <path d="M15 23.5l4.6-4.2 3.2 3 2.6-2.3 3.6 3.5h-14z" fill="#ffffff" opacity="0.62"/>
+  <!-- 下方压缩箭头 -->
+  <path d="M24 26.5l5.8 5.8h-3.6v4.2h-4.4v-4.2h-3.6L24 26.5z" fill="#ffffff"/>
+  <path d="M20.8 37.9h6.4v1.8h-6.4z" fill="#ffffff" opacity="0.75"/>
+</svg>

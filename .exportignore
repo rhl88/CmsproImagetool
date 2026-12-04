@@ -1,0 +1,13 @@
+# CmsproImagetool 应用导出排除规则
+# 参考：docs/规则技能包/rules/CmsPro-v5-应用开发文档.md § 排除规则（.exportignore）
+# 注意：目录项必须带尾部斜杠，写成 .git / Tests 会退化为文件模式，一个文件都排除不掉
+
+# 版本控制
+.git/
+
+# 测试
+Tests/
+
+# 临时文件
+*.bak
+*.tmp
