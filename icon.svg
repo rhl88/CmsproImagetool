@@ -1,16 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2fd6c4"/>
-      <stop offset="1" stop-color="#0fa892"/>
+    <linearGradient id="bg" x1="7" y1="3" x2="42" y2="45" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2BDCCA"/>
+      <stop offset="0.5" stop-color="#12B8A4"/>
+      <stop offset="1" stop-color="#078C79"/>
     </linearGradient>
+    <radialGradient id="shine" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse"
+                    gradientTransform="translate(10 5) scale(22)">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="shape">
+      <rect width="48" height="48" rx="11"/>
+    </clipPath>
   </defs>
-  <rect x="0" y="0" width="48" height="48" rx="11" fill="url(#bg)"/>
-  <!-- 上方图片轮廓 -->
-  <path d="M12 14.5h24a2 2 0 0 1 2 2v7h-3v-6H15v6h-3v-7a2 2 0 0 1 2-2z" fill="#ffffff" opacity="0.92"/>
-  <circle cx="19" cy="19.5" r="2.1" fill="#ffffff" opacity="0.92"/>
-  <path d="M15 23.5l4.6-4.2 3.2 3 2.6-2.3 3.6 3.5h-14z" fill="#ffffff" opacity="0.62"/>
-  <!-- 下方压缩箭头 -->
-  <path d="M24 26.5l5.8 5.8h-3.6v4.2h-4.4v-4.2h-3.6L24 26.5z" fill="#ffffff"/>
-  <path d="M20.8 37.9h6.4v1.8h-6.4z" fill="#ffffff" opacity="0.75"/>
+
+  <g clip-path="url(#shape)">
+    <rect width="48" height="48" fill="url(#bg)"/>
+    <rect width="48" height="48" fill="url(#shine)"/>
+  </g>
+
+  <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="10.3"
+        fill="none" stroke="#000000" stroke-opacity="0.08" stroke-width="1.5"/>
+
+  <!-- 图片框 -->
+  <rect x="11" y="8.6" width="26" height="18.8" rx="3.4"
+        fill="#ffffff" fill-opacity="0.12"
+        stroke="#ffffff" stroke-opacity="0.95" stroke-width="1.8"/>
+
+  <!-- 太阳 -->
+  <circle cx="31.6" cy="13.9" r="1.7" fill="#ffffff" fill-opacity="0.95"/>
+
+  <!-- 山：两座实心山峰，底边共线形成地平线 -->
+  <path d="M14.8 25.4 L20.4 17.6 L26 25.4 Z" fill="#ffffff" fill-opacity="0.95"/>
+  <path d="M23.4 25.4 L27.6 20.2 L31.8 25.4 Z" fill="#ffffff" fill-opacity="0.95"/>
+
+  <!-- 压缩：向下箭头 -->
+  <path d="M22 29.7 H26 V34.1 H29 L24 39.5 L19 34.1 H22 Z" fill="#ffffff"/>
 </svg>
