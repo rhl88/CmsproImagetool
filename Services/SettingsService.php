@@ -23,6 +23,7 @@ class SettingsService
         'skip_webp',
         'keep_exif_orientation',
         'scan_scope',
+        'max_scan_items',
     ];
 
     /** @var array<string, mixed>|null */

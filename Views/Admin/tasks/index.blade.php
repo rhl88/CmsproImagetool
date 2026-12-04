@@ -16,101 +16,103 @@
         .it-steps > .layui-tab-title {
             display: flex; align-items: center;
             background: #fff; border-radius: 6px 6px 0 0;
-            padding: 0 18px; border-bottom: 1px solid #eef0f2;
+            padding: 0 18px; border-bottom: 1px solid #e6e6e6;
         }
         .it-steps > .layui-tab-title li {
             height: 54px; line-height: 54px; padding: 0 22px 0 0;
-            font-size: 14px; color: #6b7684; transition: color .2s;
+            font-size: 14px; color: #5f5f5f; transition: color .2s;
         }
         .it-steps > .layui-tab-title li + li { padding-left: 22px; }
         .it-steps > .layui-tab-title li::after { left: 0; right: 0; }
-        .it-steps > .layui-tab-title li.layui-this { color: #1f2d3d; font-weight: 600; }
-        .it-steps > .layui-tab-title li.layui-this::after { background: #16baaa; height: 3px; }
+        .it-steps > .layui-tab-title li.layui-this { color: #1f1f1f; font-weight: 600; }
+        .it-steps > .layui-tab-title li.layui-this::after { background: var(--global-primary-color); height: 3px; }
         .it-steps > .layui-tab-title li.it-locked { pointer-events: none; opacity: .45; }
 
         .it-num {
             display: inline-block; width: 22px; height: 22px; line-height: 22px;
-            text-align: center; border-radius: 50%; background: #eef0f2;
-            color: #8c98a4; font-size: 12px; font-weight: 600;
-            margin-right: 8px; vertical-align: -1px; transition: all .2s;
+            text-align: center; border-radius: 50%; background: #e6e6e6;
+            color: #5f5f5f; font-size: 12px; font-weight: 600;
+            margin-right: 8px; vertical-align: -1px; transition: color .2s, background-color .2s, border-color .2s;
         }
-        .layui-tab-title li.layui-this .it-num { background: #16baaa; color: #fff; }
-        .layui-tab-title li.it-done .it-num { background: #e8ffea; color: #12a150; }
+        .layui-tab-title li.layui-this .it-num { background: var(--global-primary-color); color: #fff; }
+        .layui-tab-title li.it-done .it-num { background: rgba(22,183,119,.12); color: #16b777; }
         .layui-tab-title .it-badge-count {
             display: inline-block; min-width: 18px; height: 18px; line-height: 18px;
             padding: 0 5px; margin-left: 6px; border-radius: 9px;
-            background: #fff1f0; color: #d93026; font-size: 11px; font-weight: 600;
+            background: rgba(255,87,34,.08); color: #ff5722; font-size: 11px; font-weight: 600;
             vertical-align: 1px;
         }
-        .it-lock-tip { margin-left: auto; font-size: 12px; color: #b6bdc6; font-weight: 400; }
+        .it-lock-tip { margin-left: auto; font-size: 12px; color: #5f5f5f; font-weight: 400; }
 
         .it-steps > .layui-tab-content { padding: 0; background: transparent; }
-        .it-steps > .layui-tab-content > .layui-tab-item {
-            background: #fff; border-radius: 0 0 6px 6px;
-            min-height: 420px; padding: 20px 22px 24px;
-            box-shadow: 0 1px 3px rgba(0,0,0,.03);
-        }
+        .it-steps > .layui-tab-content > .layui-tab-item { padding: 0; }
+        /* 每个步骤内容用 layui-card 承载，视觉与原来的整块白底一致 */
+        .it-steps .layui-card { margin-bottom: 0; border-radius: 0 0 6px 6px; box-shadow: 0 1px 3px rgba(0,0,0,.03); }
+        .it-steps .layui-card-body { min-height: 420px; padding: 20px 22px 24px; }
+        .it-steps .layui-card-body.no-pad { padding: 0; min-height: 0; }
+        .it-num .layui-icon { font-size: 12px; }
 
         /* ---------- 环境与统计 ---------- */
         .it-env { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
         .it-env-item {
-            padding: 8px 14px; border-radius: 4px; background: #f7f9fa;
-            border: 1px solid #eef0f2; font-size: 13px; color: #576b95;
+            padding: 8px 14px; border-radius: 4px; background: whitesmoke;
+            border: 1px solid #e6e6e6; font-size: 13px; color: #5f5f5f;
         }
-        .it-env-item b { color: #1f2d3d; font-weight: 600; }
-        .it-env-item.bad { background: #fff1f0; border-color: #ffd6d4; color: #d93026; }
-        .it-env-item.warn { background: #fffbe6; border-color: #ffefb3; color: #b8860b; }
+        .it-env-item b { color: #1f1f1f; font-weight: 600; }
+        .it-env-item.bad { background: rgba(255,87,34,.08); border-color: #e6e6e6; color: #ff5722; }
+        .it-env-item.warn { background: rgba(255,184,0,.12); border-color: #e6e6e6; color: #ffb800; }
 
         .it-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
         .it-stat {
             flex: 1 1 150px; padding: 14px 16px; border-radius: 6px; background: #fff;
-            border: 1px solid #eef0f2;
+            border: 1px solid #e6e6e6;
         }
-        .it-stat .label { font-size: 12px; color: #8c98a4; }
-        .it-stat .value { font-size: 20px; font-weight: 600; color: #1f2d3d; margin-top: 4px; }
-        .it-stat .value small { font-size: 12px; font-weight: 400; color: #8c98a4; margin-left: 4px; }
+        .it-stat .label { font-size: 12px; color: #5f5f5f; }
+        .it-stat .value { font-size: 20px; font-weight: 600; color: #1f1f1f; margin-top: 4px; }
+        .it-stat .value small { font-size: 12px; font-weight: 400; color: #5f5f5f; margin-left: 4px; }
 
         /* ---------- 通用块 ---------- */
-        .it-step-head { font-size: 14px; font-weight: 600; color: #1f2d3d; margin-bottom: 14px; }
+        .it-step-head { font-size: 14px; font-weight: 600; color: #1f1f1f; margin-bottom: 14px; }
         .it-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
         .it-toolbar .spacer { flex: 1; }
-        .it-muted { color: #8c98a4; font-size: 12px; }
+        .it-muted { color: #5f5f5f; font-size: 12px; }
         .it-warn {
-            padding: 10px 14px; border-radius: 4px; background: #fffbe6;
-            border: 1px solid #ffe58f; color: #876800; font-size: 13px; margin-bottom: 12px;
+            padding: 10px 14px; border-radius: 4px; background: rgba(255,184,0,.12);
+            border: 1px solid #e6e6e6; color: #ffb800; font-size: 13px; margin-bottom: 12px;
         }
         .it-danger {
-            padding: 10px 14px; border-radius: 4px; background: #fff1f0;
-            border: 1px solid #ffccc7; color: #a8071a; font-size: 13px; margin-bottom: 12px;
+            padding: 10px 14px; border-radius: 4px; background: rgba(255,87,34,.08);
+            border: 1px solid #e6e6e6; color: #ff5722; font-size: 13px; margin-bottom: 12px;
         }
         .it-progress-wrap { margin: 16px 0 4px; max-width: 720px; }
-        .it-progress-text { font-size: 12px; color: #8c98a4; margin-top: 8px; }
-        .it-empty { padding: 40px 0; text-align: center; color: #b6bdc6; font-size: 13px; }
+        .it-progress-text { font-size: 12px; color: #5f5f5f; margin-top: 8px; }
+        .it-empty { padding: 40px 0; text-align: center; color: #5f5f5f; font-size: 13px; }
 
         .it-badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; line-height: 18px; }
-        .it-badge.pending { background: #f2f3f5; color: #6b7684; }
-        .it-badge.ready { background: #e8f3ff; color: #1668dc; }
-        .it-badge.skipped { background: #fff7e6; color: #d48806; }
-        .it-badge.failed { background: #fff1f0; color: #d93026; }
-        .it-badge.done { background: #e8ffea; color: #12a150; }
-        .it-badge.rolled_back { background: #f2f3f5; color: #6b7684; }
-        .it-ref { font-size: 12px; color: #576b95; cursor: help; border-bottom: 1px dashed #b6d4fe; }
+        .it-badge.pending { background: whitesmoke; color: #5f5f5f; }
+        .it-badge.ready { background: rgba(30,159,255,.1); color: #1e9fff; }
+        .it-badge.skipped { background: rgba(255,184,0,.12); color: #ffb800; }
+        .it-badge.failed { background: rgba(255,87,34,.08); color: #ff5722; }
+        .it-badge.done { background: rgba(22,183,119,.12); color: #16b777; }
+        .it-badge.rolled_back { background: whitesmoke; color: #5f5f5f; }
+        .it-ref { font-size: 12px; color: #5f5f5f; cursor: help; border-bottom: 1px dashed #e6e6e6; }
 
         /* ---------- 明细表附件列（与附件管理页保持一致的缩略图样式） ---------- */
         .it-att { display: flex; align-items: center; gap: 8px; min-width: 0; }
         .it-att > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .it-preview {
             flex: 0 0 auto; width: 32px; height: 32px; object-fit: cover;
-            border-radius: 4px; border: 1px solid #eee; background: #fafafa; cursor: zoom-in;
+            border-radius: 4px; border: 1px solid #e6e6e6; background: whitesmoke; cursor: zoom-in;
         }
         .it-file-icon {
             flex: 0 0 auto; width: 32px; height: 32px; display: flex;
             align-items: center; justify-content: center;
-            border-radius: 4px; background: #f5f5f5; color: #999; font-size: 18px;
+            border-radius: 4px; background: whitesmoke; color: #999; font-size: 18px;
         }
         .it-size-cell { white-space: nowrap; }
-        .it-size-cell .save { color: #12a150; }
+        .it-size-cell .save { color: #16b777; }
     </style>
+    @include('admin.partials.permission-script')
 </head>
 <body>
 <div class="pear-container">
@@ -137,6 +139,7 @@
 
             <!-- ============ 步骤 1：参数与扫描 ============ -->
             <div class="layui-tab-item layui-show">
+                <div class="layui-card"><div class="layui-card-body">
                 <div class="it-step-head">运行环境</div>
                 <div class="it-env" id="envBox">
                     <span class="it-muted">正在检测环境…</span>
@@ -183,22 +186,24 @@
                     </div>
                     <div class="layui-form-item" style="margin-bottom:0;">
                         <div class="it-toolbar">
-                            <button type="button" class="layui-btn" id="btnScan">
+                            <button type="button" class="layui-btn" id="btnScan" data-permission="cmspro.imagetool.scan">
                                 <i class="fa fa-search"></i> 扫描候选
                             </button>
                             <span class="it-muted">扫描只读附件表，不会改动任何文件</span>
                         </div>
                     </div>
                 </div>
+                </div></div>
             </div>
 
             <!-- ============ 步骤 2：预检 ============ -->
             <div class="layui-tab-item">
+                <div class="layui-card"><div class="layui-card-body">
                 <div class="it-step-head">预检</div>
                 <div id="preflightNotice"></div>
 
                 <div class="it-toolbar" style="margin-bottom:6px;">
-                    <button type="button" class="layui-btn layui-btn-normal" id="btnPreflight">
+                    <button type="button" class="layui-btn layui-btn-normal" id="btnPreflight" data-permission="cmspro.imagetool.scan">
                         <i class="fa fa-shield"></i> 开始预检
                     </button>
                     <button type="button" class="layui-btn layui-btn-primary" id="btnToExecute" style="display:none;">
@@ -215,19 +220,21 @@
                 </div>
 
                 <div class="it-empty" id="preflightEmpty">本步骤尚未执行</div>
+                </div></div>
             </div>
 
             <!-- ============ 步骤 3：执行压缩 ============ -->
             <div class="layui-tab-item">
+                <div class="layui-card"><div class="layui-card-body">
                 <div class="it-step-head">执行压缩</div>
                 <div id="executeNotice"></div>
 
                 <div class="it-toolbar" style="margin-bottom:6px;">
-                    <button type="button" class="layui-btn layui-btn-danger layui-btn-disabled" id="btnExecute" disabled>
+                    <button type="button" class="layui-btn layui-btn-danger layui-btn-disabled" id="btnExecute" data-permission="cmspro.imagetool.execute" disabled>
                         <i class="fa fa-compress"></i> 开始压缩
                     </button>
-                    <button type="button" class="layui-btn layui-btn-primary" id="btnStop" style="display:none;">暂停</button>
-                    <button type="button" class="layui-btn layui-btn-primary" id="btnCancel">取消任务</button>
+                    <button type="button" class="layui-btn layui-btn-primary" id="btnStop" data-permission="cmspro.imagetool.execute" style="display:none;">暂停</button>
+                    <button type="button" class="layui-btn layui-btn-primary" id="btnCancel" data-permission="cmspro.imagetool.execute">取消任务</button>
                     <button type="button" class="layui-btn layui-btn-primary" id="btnToItems" style="display:none;">
                         查看明细 <i class="fa fa-arrow-right"></i>
                     </button>
@@ -243,11 +250,14 @@
                 </div>
 
                 <div class="it-empty" id="executeEmpty">请先完成预检，再执行压缩</div>
+                </div></div>
             </div>
 
             <!-- ============ 步骤 4：压缩明细 ============ -->
-            <div class="layui-tab-item" style="padding:0;">
+            <div class="layui-tab-item">
+                <div class="layui-card"><div class="layui-card-body no-pad">
                 <table id="itemTable" lay-filter="itemTable"></table>
+                </div></div>
             </div>
 
         </div>
@@ -265,7 +275,38 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
     var element = layui.element;
     var $ = layui.jquery;
 
-    $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') } });
+    $.ajaxSetup({
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        statusCode: {
+            401: function () {
+                layer.msg('登录已过期，请重新登录', { icon: 2, time: 2000 }, function () {
+                    window.location.href = '/admin/login';
+                });
+            },
+            403: function () {
+                layer.msg('无操作权限，请联系管理员授权', { icon: 2 });
+            }
+        }
+    });
+
+    // 按权限隐藏按钮：没有权限的按钮直接不渲染，避免点了才报 403
+    function hidePermButtons() {
+        $('button[data-permission]').each(function () {
+            var code = $(this).data('permission');
+            if (typeof window.hasPermission !== 'function' || !window.hasPermission(code)) {
+                $(this).hide();
+            }
+        });
+    }
+
+    // 统一解析失败响应：优先取后端 JSON 的 message，取不到再用兜底文案
+    function failMessage(xhr, fallback) {
+        try {
+            var body = JSON.parse(xhr.responseText);
+            if (body && body.message) { return body.message; }
+        } catch (e) { /* 非 JSON 响应，用兜底文案 */ }
+        return fallback;
+    }
 
     var API = '/admin/cmspro/imagetool/api';
     var taskId = 0;
@@ -297,7 +338,7 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
 
     function markStepDone(index) {
         var li = $('.it-steps > .layui-tab-title li').eq(index);
-        li.addClass('it-done').find('.it-num').text('✓');
+        li.addClass('it-done').find('.it-num').html('<i class="layui-icon layui-icon-ok"></i>');
     }
 
     function unlockSteps() {
@@ -319,7 +360,9 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
 
     // ==================== 步骤 1：环境与家底 ====================
     function loadEnv() {
+        var loading = layer.load(2);
         $.get(API + '/env', function (res) {
+            layer.close(loading);
             if (res.code !== 0) { return; }
             var d = res.data;
             var diag = d.diagnostics;
@@ -359,20 +402,46 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
             $('input[name=skip_webp]').prop('checked', d.defaults.skip_webp === 1);
             $('input[name=keep_exif_orientation]').prop('checked', d.defaults.keep_exif_orientation === 1);
             form.render();
+        }).fail(function (xhr) {
+            layer.close(loading);
+            $('#envBox').html('<span class="it-env-item bad">环境检测失败：'
+                + escapeHtml(failMessage(xhr, '请刷新页面重试')) + '</span>');
         });
     }
 
     // ==================== 扫描 ====================
-    $('#btnScan').on('click', function () {
-        var btn = $(this).prop('disabled', true).html('扫描中…');
+    // 读取并校验扫描参数，非法时提示并返回 null
+    function readScanParams() {
+        var minSize = parseInt($('#minSizeKb').val(), 10);
+        if (isNaN(minSize) || minSize < 0 || minSize > 102400) {
+            layer.msg('体积阈值需为 0-102400 的整数', { icon: 2 });
+            return null;
+        }
 
-        $.post(API + '/scan', {
-            min_size_kb: $('#minSizeKb').val(),
-            quality: $('#quality').val(),
+        var quality = parseInt($('#quality').val(), 10);
+        if (isNaN(quality) || quality < 1 || quality > 100) {
+            layer.msg('WebP 质量需在 1-100 之间', { icon: 2 });
+            return null;
+        }
+
+        return {
+            min_size_kb: minSize,
+            quality: quality,
             scan_scope: $('#scanScope').val(),
             skip_webp: $('input[name=skip_webp]').prop('checked') ? 1 : 0,
             delete_original: $('input[name=delete_original]').prop('checked') ? 1 : 0
-        }, function (res) {
+        };
+    }
+
+    $('#btnScan').on('click', function () {
+        var params = readScanParams();
+        if (!params) { return; }
+
+        var btn = $(this).prop('disabled', true).html('扫描中…');
+        var loading = layer.load(2);
+
+        $.post(API + '/scan', params, function (res) {
+            layer.close(loading);
             btn.prop('disabled', false).html('<i class="fa fa-search"></i> 扫描候选');
 
             if (res.code !== 0) {
@@ -385,6 +454,11 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
             markStepDone(0);
             unlockSteps();
 
+            // 新任务换了 task_id，已渲染的明细表必须切到新地址
+            if (tableIns) {
+                tableIns.reload({ url: API + '/tasks/' + taskId + '/items', page: { curr: 1 } });
+            }
+
             $('#preflightHint').text('共 ' + res.data.total + ' 个候选，点击「开始预检」逐项检查');
             $('#preflightEmpty').hide();
             $('#executeNotice').html('');
@@ -392,9 +466,10 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
 
             layer.msg('已生成 ' + res.data.total + ' 个候选', { icon: 1 });
             gotoStep(1);
-        }).fail(function () {
+        }).fail(function (xhr) {
+            layer.close(loading);
             btn.prop('disabled', false).html('<i class="fa fa-search"></i> 扫描候选');
-            layer.msg('扫描请求失败', { icon: 2 });
+            layer.msg(failMessage(xhr, '扫描请求失败'), { icon: 2 });
         });
     });
 
@@ -438,8 +513,8 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
                 if (res.data.ready > 0) {
                     $('#btnToExecute').show();
                 }
-            }).fail(function () {
-                layer.msg('预检请求失败，可重试', { icon: 2 });
+            }).fail(function (xhr) {
+                layer.msg(failMessage(xhr, '预检请求失败，可重试'), { icon: 2 });
                 finish();
             });
         }
@@ -510,7 +585,7 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
         $('#executeProgressWrap').show();
         $('#executeEmpty').hide();
 
-        var doneCount = 0, failedCount = 0, skippedCount = 0;
+        var doneCount = 0, failedCount = 0, skippedCount = 0, batchTick = 0;
 
         function step() {
             if (stopRequested) {
@@ -539,7 +614,9 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
                     + '，剩余 ' + d.remain + '，累计节省 ' + fmtSize(d.saved_bytes)
                 );
                 $('#executeSummary').text('累计节省 ' + fmtSize(d.saved_bytes));
-                if (tableIns) { tableIns.reload(); }
+                // 执行中不必每批都重载表格，每 3 批刷新一次即可
+                batchTick++;
+                if (tableIns && batchTick % 3 === 0) { tableIns.reload(); }
 
                 // 没有 ready 项却还有剩余（例如中途停止预检留下的 pending），
                 // 继续请求只会空转，必须在这里停下
@@ -558,8 +635,8 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
                 markStepDone(2);
                 $('#btnToItems').show();
                 layer.msg('压缩结束，累计节省 ' + fmtSize(d.saved_bytes), { icon: 1 });
-            }).fail(function () {
-                layer.msg('执行请求失败，可点击继续重试', { icon: 2 });
+            }).fail(function (xhr) {
+                layer.msg(failMessage(xhr, '执行请求失败，可点击继续重试'), { icon: 2 });
                 finish();
             });
         }
@@ -599,11 +676,19 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
         tableIns = table.render({
             elem: '#itemTable',
             url: API + '/tasks/' + taskId + '/items',
-            page: true,
-            limit: 15,
-            limits: [15, 30, 50, 100],
+            page: { layout: ['count', 'prev', 'page', 'next', 'limit'], groups: 5, limit: 15, limits: [15, 30, 50, 100] },
+            request: { pageName: 'page', limitName: 'per_page' },
+            skin: false,
             height: 520,
             text: { none: '暂无明细，请先扫描候选' },
+            parseData: function (res) {
+                return {
+                    code: res.code === 0 ? 0 : 1,
+                    msg: res.message || res.msg || '',
+                    count: res.count || 0,
+                    data: res.data || []
+                };
+            },
             cols: [[
                 { field: 'id', title: 'ID', width: 70 },
                 {
@@ -670,7 +755,7 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
                         if (d.original_deleted === 1) {
                             text += (text ? '；' : '') + '原图已清理';
                         }
-                        return '<span style="font-size:12px;color:#6b7684;">' + escapeHtml(text) + '</span>';
+                        return '<span style="font-size:12px;color:#5f5f5f;">' + escapeHtml(text) + '</span>';
                     }
                 }
             ]]
@@ -695,13 +780,15 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
             type: 1,
             title: escapeHtml(name),
             area: ['auto', 'auto'],
-            maxWidth: 900,
-            maxHeight: 600,
+            shade: [0.5, '#000'],
+            shadeClose: 0,
+            closeBtn: 1,
             content: '<div style="padding:10px;text-align:center;"><img src="' + escapeHtml($img.attr('src'))
-                + '" style="max-width:860px;max-height:560px;"></div>'
+                + '" style="max-width:calc(100vw - 120px);max-height:calc(100vh - 160px);display:block;margin:0 auto;"></div>'
         });
     });
 
+    hidePermButtons();
     loadEnv();
 });
 </script>

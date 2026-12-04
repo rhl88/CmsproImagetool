@@ -176,7 +176,7 @@ class TaskController extends Controller
     /**
      * 取消任务
      */
-    public function apiTaskCancel(Request $request, int $id): array
+    public function apiTaskCancel(Request $request, $id): array
     {
         $task = CompressTask::find($id);
         if (! $task) {
@@ -194,7 +194,8 @@ class TaskController extends Controller
     public function apiTaskList(Request $request): JsonResponse
     {
         $page = max(1, (int) $request->input('page', 1));
-        $limit = max(1, min(100, (int) $request->input('limit', 15)));
+        // 分页参数统一读 per_page，与前端 table.render 的 request.limitName 对齐（常见问题第 13 章）
+        $limit = max(1, min(100, (int) $request->input('per_page', 15)));
         $status = trim((string) $request->input('status', ''));
 
         $query = CompressTask::query()
@@ -204,18 +205,13 @@ class TaskController extends Controller
         $total = $query->count();
         $list = $query->offset(($page - 1) * $limit)->limit($limit)->get();
 
-        return response()->json([
-            'code' => 0,
-            'message' => 'success',
-            'count' => $total,
-            'data' => $list,
-        ]);
+        return $this->tableJson($list->toArray(), $total);
     }
 
     /**
      * 任务详情
      */
-    public function apiTaskDetail(int $id): array
+    public function apiTaskDetail($id): array
     {
         $task = CompressTask::find($id);
         if (! $task) {
@@ -238,15 +234,16 @@ class TaskController extends Controller
     /**
      * 任务明细（layui table）
      */
-    public function apiTaskItems(Request $request, int $id): JsonResponse
+    public function apiTaskItems(Request $request, $id): JsonResponse
     {
         $task = CompressTask::find($id);
         if (! $task) {
-            return response()->json(['code' => 1, 'message' => '任务不存在', 'count' => 0, 'data' => []]);
+            return $this->tableJson([], 0, '任务不存在', 1);
         }
 
         $page = max(1, (int) $request->input('page', 1));
-        $limit = max(1, min(100, (int) $request->input('limit', 15)));
+        // 分页参数统一读 per_page，与前端 table.render 的 request.limitName 对齐（常见问题第 13 章）
+        $limit = max(1, min(100, (int) $request->input('per_page', 15)));
         $status = trim((string) $request->input('status', ''));
 
         $query = CompressItem::query()
@@ -277,14 +274,27 @@ class TaskController extends Controller
                 'original_deleted' => (int) $item->original_deleted,
                 'reference_total' => is_array($item->references) ? array_sum(array_column($item->references, 'count')) : 0,
                 'references' => $item->references,
-                'executed_at' => $item->executed_at ? $item->executed_at->format('Y-m-d H:i:s') : null,
+                // 手工组装的数组不经过模型的 toArray()，Carbon 需在此显式格式化，避免输出 ISO 8601
+                'executed_at' => $item->executed_at?->format('Y-m-d H:i:s'),
             ];
         });
 
+        return $this->tableJson($rows->toArray(), $total);
+    }
+
+    /**
+     * layui table 协议响应
+     *
+     * layui 表格要求顶层 `count` + `data`，与 ApiResponse 的
+     * {code,message,data,timestamp} 结构不兼容，无法直接复用；
+     * 此处统一封装，避免各处散写 response()->json。
+     */
+    protected function tableJson(array $rows, int $count, string $message = 'success', int $code = 0): JsonResponse
+    {
         return response()->json([
-            'code' => 0,
-            'message' => 'success',
-            'count' => $total,
+            'code' => $code,
+            'message' => $message,
+            'count' => $count,
             'data' => $rows,
         ]);
     }

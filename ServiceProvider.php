@@ -26,7 +26,7 @@ class ServiceProvider extends BaseServiceProvider
         Route::prefix('admin/cmspro/imagetool')
             ->namespace('App\Apps\CmsproImagetool\Controllers')
             ->middleware(['web', 'auth:admin'])
-            ->group(base_path('app/Apps/CmsproImagetool/Routes/web.php'));
+            ->group(base_path('app/Apps/CmsproImagetool/Routes/admin.php'));
     }
 
     protected function loadViews(): void

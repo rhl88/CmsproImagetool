@@ -1,7 +1,7 @@
 # CmsPro-图片压缩-扩展指南
 
-> 文档版本：1.0.0 | 更新日期：2026-12-04
-> 应用版本：1.0.0 | 应用 ID：`cmspro.imagetool` | 命名空间：`App\Apps\CmsproImagetool`
+> 文档版本：1.0.1 | 更新日期：2026-12-04
+> 应用版本：1.0.1 | 应用 ID：`cmspro.imagetool` | 命名空间：`App\Apps\CmsproImagetool`
 
 ---
 
@@ -22,7 +22,10 @@ app/Apps/CmsproImagetool/
 │   ├── CompressTask.php              任务模型
 │   └── CompressItem.php              明细模型
 ├── Routes/
-│   └── web.php                       页面路由 + /api 前缀接口
+│   └── admin.php                     页面路由 + /api 前缀接口（按操作挂权限中间件）
+├── Http/Middleware/
+│   ├── EnsureAppPermission.php       应用级权限校验（走 AdminUser::hasPermission）
+│   └── ForceJsonResponse.php         强制 Accept: application/json，保证校验失败返回 JSON
 ├── Controllers/Admin/
 │   ├── TaskController.php            工作台、扫描、预检、执行、回滚
 │   └── SettingController.php         设置页与保存
@@ -198,25 +201,30 @@ public function flush(): void;
 
 ## 四、路由与接口
 
-前缀 `/admin/cmspro/imagetool`，中间件 `web` + `auth:admin`。
+前缀 `/admin/cmspro/imagetool`，外层中间件 `web` + `auth:admin`；写操作再按 manifest 声明的 4 条权限逐个校验（`EnsureAppPermission`），`/api` 整组挂 `ForceJsonResponse` 保证校验失败返回 JSON。
 
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| GET | `/` | 压缩工作台 |
-| GET | `/tasks` | 任务记录页 |
-| GET | `/settings` | 应用设置页 |
-| GET | `/api/env` | 环境诊断 + 家底统计 |
-| POST | `/api/scan` | 扫描候选并建任务 |
-| POST | `/api/preflight` | 预检一批（默认 10 条） |
-| POST | `/api/execute` | 执行一批（默认 3 条） |
-| POST | `/api/rollback` | 回滚单条 |
-| GET | `/api/tasks` | 任务列表（layui table 格式） |
-| GET | `/api/tasks/{id}` | 任务详情 |
-| GET | `/api/tasks/{id}/items` | 任务明细（layui table 格式） |
-| POST | `/api/tasks/{id}/cancel` | 取消任务 |
-| PUT | `/api/settings` | 保存设置 |
+| 方法 | 路径 | 说明 | 权限 |
+|------|------|------|------|
+| GET | `/`、`/index` | 压缩工作台 | 登录即可 |
+| GET | `/tasks` | 任务记录页 | 登录即可 |
+| GET | `/settings` | 应用设置页 | `cmspro.imagetool.setting` |
+| GET | `/api/env` | 环境诊断 + 家底统计 | 登录即可 |
+| GET | `/api/tasks` | 任务列表（layui table 格式） | 登录即可 |
+| GET | `/api/tasks/{id}` | 任务详情 | 登录即可 |
+| GET | `/api/tasks/{id}/items` | 任务明细（layui table 格式） | 登录即可 |
+| POST | `/api/scan` | 扫描候选并建任务 | `cmspro.imagetool.scan` |
+| POST | `/api/preflight` | 预检一批（默认 10 条） | `cmspro.imagetool.scan` |
+| POST | `/api/execute` | 执行一批（默认 3 条） | `cmspro.imagetool.execute` |
+| POST | `/api/tasks/{id}/cancel` | 取消任务 | `cmspro.imagetool.execute` |
+| POST | `/api/rollback` | 回滚单条 | `cmspro.imagetool.rollback` |
+| PUT | `/api/settings` | 保存设置 | `cmspro.imagetool.setting` |
 
-响应统一走 `App\Http\Responses\ApiResponse`：`{code, message, data, timestamp}`，`code = 0` 表示成功。列表接口为 layui table 格式：`{code:0, message, count, data}`。
+约定：
+
+- 响应统一走 `App\Http\Responses\ApiResponse`：`{code, message, data, timestamp}`，`code = 0` 表示成功。
+- layui table 列表接口例外，按表格协议返回 `{code, message, count, data}`，由 `TaskController::tableJson()` 统一封装。
+- 分页参数统一 `page` + `per_page`（前端 `table.render` 用 `request.limitName` 对齐），后端不读 `limit`。
+- 权限中间件为何不用框架的 `permission`：`CheckPermission` 按 `api/admin/` 前缀推导权限码，本应用前缀不匹配；框架也未注册 Gate，`can:` 不可用，因此应用自建 `EnsureAppPermission` 走 `AdminUser::hasPermission()`。
 
 ---
 

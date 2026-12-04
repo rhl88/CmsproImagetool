@@ -1,0 +1,67 @@
+# 图片压缩（cmspro.imagetool）
+
+批量扫描附件表里的历史图片，在服务端转成 WebP 压缩，执行前先预检引用关系，压缩后同步改写附件记录与业务数据里的图片地址。
+
+## 功能
+
+- **三步式工作台**：参数与扫描 → 预检 → 执行压缩 → 压缩明细，每步只读可中断。
+- **引用预检**：扫描 `app_` 前缀业务表，列出一张图被哪些表、哪些字段、多少行引用，并支持两种扫描范围（按附件所属应用定位 / 全部应用数据表）。
+- **安全执行**：先写新文件，再在事务内更新附件表与业务引用，事务提交后才按开关删除原图；失败自动回删新文件。
+- **可回滚**：未清理原图时，可把附件记录与业务引用改回原地址。
+- **权限控制**：4 条权限分别覆盖扫描、执行、回滚、设置。
+
+## 环境要求
+
+| 项目 | 要求 |
+|------|------|
+| PHP | >= 8.3，需 `gd`（带 WebP 支持）；`exif` 可选 |
+| CmsPro | >= 5.0.0 |
+| 数据库 | MySQL（表前缀 `app_cmspro_imagetool_`） |
+
+## 安装
+
+后台「应用管理」安装，或：
+
+```bash
+cd /path/to/cmspro/code
+php artisan app:install cmspro.imagetool
+```
+
+## 目录结构
+
+```
+app/Apps/CmsproImagetool/
+├── manifest.json              应用声明（菜单、配置组、权限）
+├── ServiceProvider.php        路由与视图命名空间注册
+├── Install.php                安装 / 升级 / 卸载
+├── Config/imagetool.php       默认配置（config_items 缺失时回退）
+├── Migrations/                建表迁移
+├── Models/                    CompressTask / CompressItem
+├── Routes/admin.php           页面路由 + /api 接口
+├── Http/Middleware/           EnsureAppPermission / ForceJsonResponse
+├── Controllers/Admin/         TaskController / SettingController
+├── Services/                  压缩、扫描、预检、执行、回滚、配置读取
+├── Support/                   EXIF 方向解析
+├── Views/Admin/               三个后台页面
+├── Tests/                     不随应用导出
+└── doc/                       使用指南 / 扩展指南 / 特性清单
+```
+
+## 开发
+
+```bash
+# 应用测试（在框架根目录执行，测试用例在应用自己的 Tests 目录）
+php artisan test app/Apps/CmsproImagetool/Tests
+```
+
+规范遵循 `docs/规则技能包/`：修改仅限 `app/Apps/CmsproImagetool/` 内，数据库结构变更必须落 Migration。
+
+## 文档
+
+- [`doc/CmsPro-图片压缩-使用指南.md`](doc/CmsPro-图片压缩-使用指南.md)：操作流程、参数说明、权限、常见问题
+- [`doc/CmsPro-图片压缩-扩展指南.md`](doc/CmsPro-图片压缩-扩展指南.md)：数据表、服务分层、路由接口、扩展点
+- [`doc/CmsPro-图片压缩-特性清单.md`](doc/CmsPro-图片压缩-特性清单.md)：能力边界、技术选型、版本变更
+
+## 版本
+
+当前版本 1.0.1。

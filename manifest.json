@@ -2,7 +2,7 @@
     "id": "cmspro.imagetool",
     "name": "图片压缩",
     "description": "批量扫描附件表中的图片，服务端转 WebP 压缩，执行前预检引用关系，压缩后同步更新附件记录与应用数据表中的图片地址",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "author": "CmsPro",
     "icon": "fa fa-compress",
     "require": {
@@ -17,7 +17,6 @@
         {
             "title": "图片压缩",
             "icon": "fa fa-compress",
-            "path": "/admin/cmspro/imagetool",
             "code": "admin_cmspro_imagetool",
             "order": 88,
             "children": [
@@ -77,6 +76,13 @@
                     "type": "number",
                     "value": "4000",
                     "tips": "原图像素总数超过该值则跳过，避免服务端解码耗尽内存"
+                },
+                {
+                    "name": "max_scan_items",
+                    "title": "单次扫描上限(张)",
+                    "type": "number",
+                    "value": "300",
+                    "tips": "单次扫描最多生成的候选数，避免大站一次扫全表超时，默认 300"
                 },
                 {
                     "name": "skip_webp",

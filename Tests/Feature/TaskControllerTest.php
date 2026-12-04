@@ -74,6 +74,7 @@ class TaskControllerTest extends CmsproImagetoolTestCase
             'min_size_kb' => 320,
             'quality' => 75,
             'max_pixels' => 3000,
+            'max_scan_items' => 500,
             'scan_scope' => 'all',
             'delete_original' => '0',
             'skip_webp' => '1',
@@ -82,6 +83,7 @@ class TaskControllerTest extends CmsproImagetoolTestCase
 
         $this->assertSame('320', ConfigItem::where('code', 'app_cmspro_imagetool_min_size_kb')->value('value'));
         $this->assertSame('75', ConfigItem::where('code', 'app_cmspro_imagetool_quality')->value('value'));
+        $this->assertSame('500', ConfigItem::where('code', 'app_cmspro_imagetool_max_scan_items')->value('value'));
         $this->assertSame('all', ConfigItem::where('code', 'app_cmspro_imagetool_scan_scope')->value('value'));
     }
 
@@ -93,6 +95,7 @@ class TaskControllerTest extends CmsproImagetoolTestCase
             'min_size_kb' => 200,
             'quality' => 101,
             'max_pixels' => 4000,
+            'max_scan_items' => 300,
             'scan_scope' => 'auto',
         ])->assertUnprocessable()
             ->assertJsonPath('code', 40201)
@@ -107,6 +110,7 @@ class TaskControllerTest extends CmsproImagetoolTestCase
             'min_size_kb' => 200,
             'quality' => 80,
             'max_pixels' => 4000,
+            'max_scan_items' => 300,
             'scan_scope' => 'whatever',
         ])->assertUnprocessable()
             ->assertJsonPath('code', 40201)

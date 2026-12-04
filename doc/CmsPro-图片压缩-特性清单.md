@@ -1,7 +1,7 @@
 # CmsPro-图片压缩-特性清单
 
-> 文档版本：1.0.0 | 更新日期：2026-12-04
-> 应用版本：1.0.0 | 应用 ID：`cmspro.imagetool` | 目录：`app/Apps/CmsproImagetool`
+> 文档版本：1.0.1 | 更新日期：2026-12-04
+> 应用版本：1.0.1 | 应用 ID：`cmspro.imagetool` | 目录：`app/Apps/CmsproImagetool`
 
 ---
 
@@ -108,3 +108,22 @@
 | 图片裁剪 / 水印 | 无 | 本应用只做格式转换与体积压缩 |
 
 两者互补：前端组件拦截增量，本应用清理存量。
+
+---
+
+## 六、版本变更
+
+### 1.0.1（2026-12-04）验收整改
+
+| 类别 | 变更 |
+|------|------|
+| 安全 | 新增 `EnsureAppPermission` 中间件，4 条权限真正生效（扫描 / 执行 / 回滚 / 设置）；无权限按钮前端隐藏，直接请求接口返回 403 |
+| 安全 | `/api` 整组挂 `ForceJsonResponse`，原生 `$.ajax` 提交时校验失败返回 422 JSON，不再 302 重定向 |
+| 功能 | 修复 `scan_scope` 断链：`preflightBatch()` 把 `task->scan_scope` 传给引用扫描，「全部应用数据表」模式真正生效 |
+| 功能 | 新增可配置项「单次扫描上限(张)」，默认 300 |
+| 稳健性 | 安装 / 卸载的迁移失败不再静默吞掉，改为记录日志后向上抛出，由安装器回滚 |
+| 稳健性 | 压缩失败、回滚、批量执行摘要补结构化日志 |
+| 规范 | 路由拆分 `Routes/web.php` → `Routes/admin.php`；`int $id` 参数放宽；`executed_at` 去掉二次 `format()`；列表接口统一 `tableJson()` |
+| 规范 | 分页参数统一 `page` + `per_page`；`table.render` 补全套 `page` 对象、`skin:false`、`parseData`、`request.limitName` |
+| 规范 | 设置页改为标准表单布局（内容区滚动 + 底部 52px 按钮栏，`lay-submit` 提交）；工作台步骤内容用 `layui-card` 承载 |
+| 规范 | 色值收敛到语义色板，主色改用 `var(--global-primary-color)`；`✓` 字符替换为 layui 图标；弹窗补 `shade` / `shadeClose` / `closeBtn` |

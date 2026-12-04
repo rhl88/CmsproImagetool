@@ -12,24 +12,24 @@
     <link rel="stylesheet" href="{{ asset('Admin/css/reset.css') }}">
     <style>
         .it-badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; line-height: 18px; }
-        .it-badge.scanned { background: #e8f3ff; color: #1668dc; }
-        .it-badge.running { background: #fff7e6; color: #d48806; }
-        .it-badge.done { background: #e8ffea; color: #12a150; }
-        .it-badge.cancelled { background: #f2f3f5; color: #6b7684; }
-        .it-badge.failed { background: #fff1f0; color: #d93026; }
-        .it-save { color: #12a150; font-weight: 600; }
-        .it-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .it-badge.scanned { background: rgba(30,159,255,.1); color: #1e9fff; }
+        .it-badge.running { background: rgba(255,184,0,.12); color: #ffb800; }
+        .it-badge.done { background: rgba(22,183,119,.12); color: #16b777; }
+        .it-badge.cancelled { background: whitesmoke; color: #5f5f5f; }
+        .it-badge.failed { background: rgba(255,87,34,.08); color: #ff5722; }
+        .it-save { color: #16b777; font-weight: 600; }
+        .it-toolbar { display: flex; align-items: center; gap: 10px; }
     </style>
+    @include('admin.partials.permission-script')
 </head>
 <body>
 <div class="pear-container">
+    <!-- 搜索条件卡 -->
     <div class="layui-card">
-        <div class="layui-card-header">
-            <span style="font-size:14px;font-weight:600;">压缩任务记录</span>
-        </div>
         <div class="layui-card-body">
             <div class="it-toolbar">
                 <div class="layui-inline">
+                    <label class="layui-form-label" style="width:auto;padding:9px 8px 9px 0;">任务状态</label>
                     <select id="statusFilter" class="layui-input" style="width:160px;height:38px;">
                         <option value="">全部状态</option>
                         <option value="scanned">已扫描</option>
@@ -43,6 +43,12 @@
                     <i class="fa fa-refresh"></i> 刷新
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- 数据表格卡 -->
+    <div class="layui-card">
+        <div class="layui-card-body">
             <table id="taskTable" lay-filter="taskTable"></table>
         </div>
     </div>
@@ -56,7 +62,19 @@ layui.use(['table', 'layer', 'jquery'], function () {
     var layer = layui.layer;
     var $ = layui.jquery;
 
-    $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') } });
+    $.ajaxSetup({
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        statusCode: {
+            401: function () {
+                layer.msg('登录已过期，请重新登录', { icon: 2, time: 2000 }, function () {
+                    window.location.href = '/admin/login';
+                });
+            },
+            403: function () {
+                layer.msg('无操作权限，请联系管理员授权', { icon: 2 });
+            }
+        }
+    });
 
     var API = '/admin/cmspro/imagetool/api';
 
@@ -70,9 +88,17 @@ layui.use(['table', 'layer', 'jquery'], function () {
     var tableIns = table.render({
         elem: '#taskTable',
         url: API + '/tasks',
-        page: true,
-        limit: 15,
-        limits: [15, 30, 50],
+        page: { layout: ['count', 'prev', 'page', 'next', 'limit'], groups: 5, limit: 15, limits: [15, 30, 50, 100] },
+        request: { pageName: 'page', limitName: 'per_page' },
+        skin: false,
+        parseData: function (res) {
+            return {
+                code: res.code === 0 ? 0 : 1,
+                msg: res.message || res.msg || '',
+                count: res.count || 0,
+                data: res.data || []
+            };
+        },
         cols: [[
             { field: 'id', title: 'ID', width: 70 },
             {
@@ -83,14 +109,14 @@ layui.use(['table', 'layer', 'jquery'], function () {
                 }
             },
             {
-                field: 'min_size_kb', title: '条件', width: 130,
-                templet: function (d) { return '≥ ' + d.min_size_kb + 'KB / Q' + d.quality; }
+                field: 'min_size_kb', title: '条件', minWidth: 130,
+                templet: function (d) { return '≥ ' + (d.min_size_kb || 0) + 'KB / Q' + (d.quality || 0); }
             },
             {
                 field: 'total', title: '进度', width: 200,
                 templet: function (d) {
-                    return '共 ' + d.total + '，完成 <b style="color:#12a150;">' + d.done_count + '</b>'
-                        + '，跳过 ' + d.skipped_count + '，失败 <b style="color:#d93026;">' + d.failed_count + '</b>';
+                    return '共 ' + d.total + '，完成 <b style="color:#16b777;">' + d.done_count + '</b>'
+                        + '，跳过 ' + d.skipped_count + '，失败 <b style="color:#ff5722;">' + d.failed_count + '</b>';
                 }
             },
             {
@@ -117,13 +143,25 @@ layui.use(['table', 'layer', 'jquery'], function () {
             type: 1,
             title: '任务 #' + obj.data.id + ' 明细',
             area: ['92%', '85%'],
+            shade: [0.5, '#000'],
+            shadeClose: 0,
+            closeBtn: 1,
             content: '<div style="padding:14px;"><table id="detailTable"></table></div>',
             success: function () {
                 table.render({
                     elem: '#detailTable',
                     url: API + '/tasks/' + obj.data.id + '/items',
-                    page: true,
-                    limit: 20,
+                    page: { layout: ['count', 'prev', 'page', 'next', 'limit'], groups: 5, limit: 20, limits: [20, 50, 100] },
+                    request: { pageName: 'page', limitName: 'per_page' },
+                    skin: false,
+                    parseData: function (res) {
+                        return {
+                            code: res.code === 0 ? 0 : 1,
+                            msg: res.message || res.msg || '',
+                            count: res.count || 0,
+                            data: res.data || []
+                        };
+                    },
                     cols: [[
                         { field: 'id', title: 'ID', width: 70 },
                         { field: 'name', title: '附件', minWidth: 180 },

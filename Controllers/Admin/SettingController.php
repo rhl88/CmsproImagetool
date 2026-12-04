@@ -3,6 +3,7 @@
 namespace App\Apps\CmsproImagetool\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\ApiResponse;
 use App\Models\ConfigGroup;
 use App\Models\ConfigItem;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class SettingController extends Controller
         'quality',
         'delete_original',
         'max_pixels',
+        'max_scan_items',
         'skip_webp',
         'keep_exif_orientation',
         'scan_scope',
@@ -57,6 +59,7 @@ class SettingController extends Controller
             'min_size_kb' => 'required|integer|min:0|max:102400',
             'quality' => 'required|integer|min:1|max:100',
             'max_pixels' => 'required|integer|min:10|max:100000',
+            'max_scan_items' => 'required|integer|min:1|max:5000',
             'scan_scope' => 'required|string|in:'.implode(',', self::SCAN_SCOPES),
             'delete_original' => 'nullable',
             'skip_webp' => 'nullable',
@@ -71,6 +74,10 @@ class SettingController extends Controller
             'quality.max' => '质量不能大于 100',
             'max_pixels.required' => '请填写最大像素数',
             'max_pixels.integer' => '最大像素数必须为整数',
+            'max_scan_items.required' => '请填写单次扫描上限',
+            'max_scan_items.integer' => '单次扫描上限必须为整数',
+            'max_scan_items.min' => '单次扫描上限不能小于 1',
+            'max_scan_items.max' => '单次扫描上限不能大于 5000',
             'scan_scope.required' => '请选择引用扫描范围',
             'scan_scope.in' => '引用扫描范围取值不合法',
         ]);
@@ -89,11 +96,7 @@ class SettingController extends Controller
             $this->saveConfigItem($key, (string) $validated[$key], $groupMap);
         }
 
-        return response()->json([
-            'code' => 0,
-            'message' => '设置保存成功',
-            'data' => null,
-        ]);
+        return ApiResponse::success(null, '设置保存成功');
     }
 
     protected function readConfigValue(string $key): string

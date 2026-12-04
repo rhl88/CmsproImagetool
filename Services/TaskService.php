@@ -6,6 +6,7 @@ use App\Apps\CmsproImagetool\Models\CompressItem;
 use App\Apps\CmsproImagetool\Models\CompressTask;
 use App\Models\Attachment;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * 任务编排：建任务、分批执行压缩、回滚
@@ -141,7 +142,7 @@ class TaskService
 
         $task->save();
 
-        return [
+        $summary = [
             'processed' => $items->count(),
             'done' => $stats['done'],
             'skipped' => $stats['skipped'],
@@ -150,6 +151,10 @@ class TaskService
             'status' => $task->status,
             'saved_bytes' => (int) $task->saved_bytes,
         ];
+
+        Log::info('[cmspro.imagetool] 压缩批次执行完成', ['task_id' => $task->id] + $summary);
+
+        return $summary;
     }
 
     /**
@@ -249,6 +254,13 @@ class TaskService
             // 数据库失败：删掉刚写的新文件，回到压缩前的状态
             @unlink($newAbsolute);
 
+            Log::error('[cmspro.imagetool] 压缩后数据库更新失败，已回删新文件', [
+                'task_id' => $task->id,
+                'item_id' => $item->id,
+                'attachment_id' => $item->attachment_id,
+                'error' => $e->getMessage(),
+            ]);
+
             return $this->markItem($item, 'failed', 'db-failed', '数据库更新失败：'.$e->getMessage());
         }
 
@@ -328,6 +340,12 @@ class TaskService
                 }
             });
         } catch (\Throwable $e) {
+            Log::error('[cmspro.imagetool] 回滚数据库更新失败', [
+                'item_id' => $item->id,
+                'attachment_id' => $item->attachment_id,
+                'error' => $e->getMessage(),
+            ]);
+
             return ['ok' => false, 'message' => '回滚失败：'.$e->getMessage()];
         }
 
@@ -347,6 +365,12 @@ class TaskService
         $item->status = 'rolled_back';
         $item->reason = 'rolled-back';
         $item->save();
+
+        Log::info('[cmspro.imagetool] 已回滚压缩', [
+            'item_id' => $item->id,
+            'attachment_id' => $item->attachment_id,
+            'task_id' => $item->task_id,
+        ]);
 
         return ['ok' => true, 'message' => '已回滚'];
     }
@@ -396,6 +420,16 @@ class TaskService
         $item->reason = $reason;
         $item->error = $message;
         $item->save();
+
+        // 跳过与失败统一在此落日志，覆盖执行链路的全部异常分支
+        Log::warning('[cmspro.imagetool] 条目未完成压缩', [
+            'task_id' => $item->task_id,
+            'item_id' => $item->id,
+            'attachment_id' => $item->attachment_id,
+            'status' => $status,
+            'reason' => $reason,
+            'message' => $message,
+        ]);
 
         return $status;
     }

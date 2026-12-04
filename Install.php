@@ -51,6 +51,9 @@ class Install
                     'file' => basename($file),
                     'error' => $e->getMessage(),
                 ]);
+
+                // 静默吞掉会让安装以「成功」收场却缺表，必须向上抛出由安装器回滚
+                throw $e;
             }
         }
     }
@@ -81,6 +84,8 @@ class Install
                     'file' => basename($file),
                     'error' => $e->getMessage(),
                 ]);
+
+                throw $e;
             }
         }
     }

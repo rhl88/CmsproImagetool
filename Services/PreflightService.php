@@ -60,7 +60,7 @@ class PreflightService
         }
 
         // 引用扫描按 app_id 分组批量执行，避免每个附件都全表扫一遍
-        $this->scanReferences($readyItems);
+        $this->scanReferences($readyItems, (string) ($task->scan_scope ?: 'auto'));
 
         $this->refreshTaskCounters($task);
 
@@ -138,14 +138,14 @@ class PreflightService
      * 批量扫描引用：同 app_id 的项合并成一次扫描
      *
      * @param  array<int, CompressItem>  $items
+     * @param  string  $scope  扫描范围：auto=仅所属应用表，all=全部应用数据表
      */
-    protected function scanReferences(array $items): void
+    protected function scanReferences(array $items, string $scope = 'auto'): void
     {
         if ($items === []) {
             return;
         }
 
-        $scope = 'auto';
         $groups = [];
 
         foreach ($items as $item) {
