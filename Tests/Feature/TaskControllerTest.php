@@ -45,7 +45,11 @@ class TaskControllerTest extends CmsproImagetoolTestCase
     {
         $this->actingAdmin();
 
-        $this->get('/admin/cmspro/imagetool')->assertOk()->assertSee('环境与压缩参数');
+        $this->get('/admin/cmspro/imagetool')
+            ->assertOk()
+            ->assertSee('参数与扫描')
+            ->assertSee('运行环境')
+            ->assertSee('压缩明细');
     }
 
     public function test_任务记录页面可访问(): void
