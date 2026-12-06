@@ -63,7 +63,9 @@ class TaskControllerTest extends CmsproImagetoolTestCase
     {
         $this->actingAdmin();
 
-        $this->get('/admin/cmspro/imagetool/settings')->assertOk()->assertSee('引用扫描范围');
+        $this->get('/admin/cmspro/imagetool/settings')->assertOk()
+            ->assertSee('压缩参数')
+            ->assertSee('扫描范围');
     }
 
     public function test_设置保存成功并写入配置项(): void

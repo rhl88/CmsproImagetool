@@ -159,7 +159,7 @@
                             <div class="layui-form-mid layui-word-aux">KB 以上才压缩</div>
                         </div>
                         <div class="layui-inline">
-                            <label class="layui-form-label">WebP 质量</label>
+                            <label class="layui-form-label">压缩质量</label>
                             <div class="layui-input-inline" style="width:100px;">
                                 <input type="number" name="quality" id="quality" value="80" min="1" max="100" class="layui-input">
                             </div>
