@@ -56,6 +56,10 @@ php artisan test app/Apps/CmsproImagetool/Tests
 
 规范遵循 `docs/规则技能包/`：修改仅限 `app/Apps/CmsproImagetool/` 内，数据库结构变更必须落 Migration。
 
+## 官方地址
+
+<https://www.cmspro.cn/apps/cmspro.imagetool>
+
 ## 文档
 
 - [`doc/CmsPro-图片压缩-使用指南.md`](doc/CmsPro-图片压缩-使用指南.md)：操作流程、参数说明、权限、常见问题
