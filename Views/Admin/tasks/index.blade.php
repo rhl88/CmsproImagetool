@@ -68,8 +68,9 @@
             border: 1px solid #e6e6e6;
         }
         .it-stat .label { font-size: 12px; color: #5f5f5f; }
-        .it-stat .value { font-size: 20px; font-weight: 600; color: #1f1f1f; margin-top: 4px; }
+        .it-stat .value { font-size: 20px; font-weight: 600; color: #1f1f1f; margin-top: 4px; display: flex; align-items: baseline; flex-wrap: wrap; }
         .it-stat .value small { font-size: 12px; font-weight: 400; color: #5f5f5f; margin-left: 4px; }
+        .it-stat .value .sub { font-size: 12px; font-weight: 400; color: #5f5f5f; margin-left: 10px; }
 
         /* ---------- 通用块 ---------- */
         .it-step-head { font-size: 14px; font-weight: 600; color: #1f1f1f; margin-bottom: 14px; }
@@ -325,8 +326,9 @@ layui.use(['table', 'form', 'layer', 'jquery', 'element'], function () {
 
     function statCard(label, value, unit, sub) {
         return '<div class="it-stat"><div class="label">' + label + '</div>'
-            + '<div class="value">' + value + '<small>' + unit + '</small></div>'
-            + '<div class="label" style="margin-top:6px;">' + (sub || '') + '</div></div>';
+            + '<div class="value">' + value + '<small>' + unit + '</small>'
+            + (sub ? '<span class="sub">' + sub + '</span>' : '')
+            + '</div></div>';
     }
 
     // ==================== 步骤控制 ====================
