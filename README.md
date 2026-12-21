@@ -10,6 +10,7 @@
 - **可回滚**：未清理原图时，可把附件记录与业务引用改回原地址。
 - **前台在线压缩工具**：极简工具页（无站点导航 / 页脚 / FAQ / 外链），支持 JPG / PNG / WEBP / AVIF / JXL / GIF / 动态 WEBP / APNG 输出，质量滑块 50%–100%，尺寸设置支持「按比例缩放」与「自定义尺寸」（可锁定宽高比），支持单张下载与 ZIP 打包下载；图片全程在浏览器本地处理，编码器全部本地自托管，不依赖外部 CDN。
 - **访问设置**：路径前缀（默认 `/pic-compress`）、子域名绑定、根路径三种访问方式，根路径被占用时自动拦截并提示。
+- **前台导航菜单**：`manifest.json` 通过 `home_menus` 声明官网前端导航菜单「图片压缩」（默认链接 `/pic-compress`，排序 60），安装 / 升级时写入 `admin_menus`（`terminal_type=home`）；保存访问设置修改访问模式或路径前缀时自动同步菜单链接。
 - **权限控制**：4 条权限分别覆盖扫描、执行、回滚、设置（设置权限同时覆盖前台工具参数与访问设置）。
 
 ## 环境要求
@@ -33,7 +34,7 @@ php artisan app:install cmspro.imagetool
 
 ```
 app/Apps/CmsproImagetool/
-├── manifest.json              应用声明（菜单、配置组、权限、home_routes）
+├── manifest.json              应用声明（菜单、配置组、权限、home_menus、home_routes）
 ├── ServiceProvider.php        后台路由 / 前台路由（按访问模式注册）与视图命名空间
 ├── Install.php                安装 / 升级 / 卸载 + 配置项三向同步
 ├── Config/imagetool.php       默认配置（config_items 缺失时回退）
@@ -55,7 +56,7 @@ app/Apps/CmsproImagetool/
 
 ## 前台访问
 
-安装 / 升级后默认通过 `https://站点域名/pic-compress` 访问前台在线压缩工具；访问方式可在后台「图片压缩 → 应用设置 → 访问设置」改为子域名绑定或根路径。前台页面依赖浏览器脚本，资源由框架在安装 / 升级时发布到 `public/apps/cmspro.imagetool/`。
+安装 / 升级后默认通过 `https://站点域名/pic-compress` 访问前台在线压缩工具，官网前端导航也会出现「图片压缩」入口；访问方式可在后台「图片压缩 → 应用设置 → 访问设置」改为子域名绑定或根路径（菜单链接会随保存自动同步）。前台页面依赖浏览器脚本，资源由框架在安装 / 升级时发布到 `public/apps/cmspro.imagetool/`。
 
 ## 开发
 
@@ -78,4 +79,4 @@ php artisan test app/Apps/CmsproImagetool/Tests
 
 ## 版本
 
-当前版本 1.1.0。
+当前版本 1.1.1。

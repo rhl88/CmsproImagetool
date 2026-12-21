@@ -2,7 +2,7 @@
     "id": "cmspro.imagetool",
     "name": "图片压缩",
     "description": "批量压缩站点附件图片为 WebP 并同步替换业务引用；同时提供前台在线图片压缩工具，浏览器本地批量压缩、格式转换与按比例/自定义尺寸调整",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "author": "CmsPro",
     "icon": "fa fa-compress",
     "require": {
@@ -217,6 +217,14 @@
                     "tips": "访问模式为子域名绑定时生效，填写完整域名（如 pic.example.com），多个域名用英文逗号分隔"
                 }
             ]
+        }
+    ],
+    "home_menus": [
+        {
+            "title": "图片压缩",
+            "path": "/pic-compress",
+            "code": "imagetool_home",
+            "order": 60
         }
     ],
     "home_routes": {

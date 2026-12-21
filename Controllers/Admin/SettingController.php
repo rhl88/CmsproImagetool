@@ -4,6 +4,7 @@ namespace App\Apps\CmsproImagetool\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
+use App\Models\AdminMenu;
 use App\Models\AppModel;
 use App\Models\ConfigGroup;
 use App\Models\ConfigItem;
@@ -23,11 +24,17 @@ use Illuminate\Validation\ValidationException;
  * 设置分为三组：
  * - 压缩参数 / 执行策略：后台服务端批量压缩策略（旧字段保持原校验语义，必填）；
  * - 前台工具：前台在线压缩页的默认格式 / 画质 / 尺寸开关 / 模式 / 比例 / 宽高（可选字段）；
- * - 访问设置：前台访问模式（路径前缀 / 子域名绑定 / 根路径）、路径前缀、绑定域名。
+ * - 访问设置：前台访问模式（路径前缀 / 子域名绑定 / 根路径）、路径前缀、绑定域名；
+ *   保存时若变更访问模式或路径前缀，同步更新 manifest home_menus 声明的官网前台导航菜单链接。
  */
 class SettingController extends Controller
 {
     private const APP_ID = 'cmspro.imagetool';
+
+    /**
+     * manifest 中 home_menus 声明的官网前台导航菜单 code（访问设置变更时据此同步菜单链接）
+     */
+    private const HOME_MENU_CODE = 'imagetool_home';
 
     private const CONFIG_PREFIX = 'app_cmspro_imagetool_';
 
@@ -266,11 +273,37 @@ class SettingController extends Controller
             $this->saveConfigItem($key, (string) $validated[$key], $groupMap);
         }
 
-        // 访问方式 / 路径前缀变更后需要清路由缓存，前台刷新即生效
+        // 访问方式 / 路径前缀变更后同步前台导航菜单链接，并清路由缓存让前台刷新即生效
+        if (array_key_exists('access_mode', $validated) || array_key_exists('access_path', $validated)) {
+            $this->syncHomeMenuPath();
+        }
+
         Artisan::call('route:clear');
         Artisan::call('config:clear');
 
         return ApiResponse::success(null, '设置保存成功');
+    }
+
+    /**
+     * 同步官网前台导航菜单的链接
+     *
+     * manifest 的 home_menus 只能声明静态默认前缀（/pic-compress）；管理员修改访问模式或路径前缀后，
+     * 把本应用前台菜单（code=imagetool_home、terminal_type=home）的 path 同步为当前实际入口：
+     * - 根路径模式 → '/'；
+     * - 路径前缀 / 子域名模式 → '/'.前缀（子域名模式前台渲染时 menu_path() 会按 access_mode 自动改写为绑定域名 URL）。
+     *
+     * 菜单记录尚未由框架安装 / 升级流程注册时，更新影响 0 行，静默跳过。
+     */
+    protected function syncHomeMenuPath(): void
+    {
+        $mode = $this->readConfigValue('access_mode');
+        $prefix = trim($this->readConfigValue('access_path'), '/');
+        $path = ($mode === 'root' || $prefix === '') ? '/' : '/'.$prefix;
+
+        AdminMenu::where('app_id', self::APP_ID)
+            ->where('terminal_type', 'home')
+            ->where('code', self::HOME_MENU_CODE)
+            ->update(['path' => $path]);
     }
 
     /**

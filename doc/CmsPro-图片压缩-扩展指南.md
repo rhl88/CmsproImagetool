@@ -1,7 +1,7 @@
 # CmsPro-图片压缩-扩展指南
 
-> 文档版本：1.1.0 | 更新日期：2026-12-21
-> 应用版本：1.1.0 | 应用 ID：`cmspro.imagetool` | 命名空间：`App\Apps\CmsproImagetool`
+> 文档版本：1.1.1 | 更新日期：2026-12-21
+> 应用版本：1.1.1 | 应用 ID：`cmspro.imagetool` | 命名空间：`App\Apps\CmsproImagetool`
 
 ---
 
@@ -9,7 +9,7 @@
 
 ```
 app/Apps/CmsproImagetool/
-├── manifest.json                     应用声明（菜单、配置组、权限、home_routes）
+├── manifest.json                     应用声明（菜单、配置组、权限、home_menus、home_routes）
 ├── ServiceProvider.php               后台路由 + 前台路由（按访问模式注册）+ 视图命名空间
 ├── Install.php                       安装 / 升级 / 卸载（执行 Migrations + 配置项三向同步）
 ├── icon.svg                          应用图标
@@ -36,7 +36,7 @@ app/Apps/CmsproImagetool/
 ├── Controllers/
 │   ├── Admin/
 │   │   ├── TaskController.php        工作台、扫描、预检、执行、回滚
-│   │   └── SettingController.php     设置页、读取接口与保存（含访问设置校验与根路径冲突检测）
+│   │   └── SettingController.php     设置页、读取接口与保存（含访问设置校验、根路径冲突检测与前台菜单链接同步）
 │   └── Home/
 │       └── ToolController.php        前台在线压缩工具页渲染（注入后台默认参数）
 ├── Services/
@@ -253,9 +253,27 @@ public function flush(): void;
 
 - 三种模式都只挂 `web` 中间件，游客可访问；
 - 其他应用是否占用根路径的判定：只统计 `status = enabled`、`home_routes` 含 `/` 的应用；其访问模式优先读 `app_{normalized}_access_mode` 配置项，未写库时取其 manifest 中 `access_settings` 组 `access_mode` 默认值，两者都没有的旧应用视为固定占用根路径；
-- 保存设置后调用 `route:clear` 与 `config:clear`，前台刷新即按新访问方式生效。
+- 保存设置后调用 `route:clear` 与 `config:clear`，前台刷新即按新访问方式生效；
+- 保存设置时若提交了 `access_mode` 或 `access_path`，`SettingController::syncHomeMenuPath()` 会同步把本应用前台菜单（`app_id=cmspro.imagetool`、`terminal_type=home`、`code=imagetool_home`）的 `path` 更新为当前入口：根路径模式写 `/`，路径前缀 / 子域名模式写 `/{access_path}`。子域名模式无需改写为完整 URL —— 前台视图经 `menu_path($menu->path, $menu)` 渲染时，会识别 `app_id` 对应配置的 `access_mode=domain` 与 `access_domain` 并自动生成绑定域名链接。
 
-### 4.2 前台页面与默认参数
+### 4.2 前台导航菜单（home_menus）
+
+`manifest.json` 的 `home_menus` 声明官网前端导航菜单（扁平数组，每项必须有 `title` 与 `path`，`code` 一旦发布不轻易修改）：
+
+```json
+{
+    "title": "图片压缩",
+    "path": "/pic-compress",
+    "code": "imagetool_home",
+    "order": 60
+}
+```
+
+- 应用安装 / 升级时由框架 `AppInstallerService` 的菜单同步逻辑按 `code` 写入 `admin_menus`（`terminal_type=home`，`visible=1`，`status=enabled`，`sort=order`），官网前端导航与后台「菜单管理 → 前台菜单」自动展示；
+- 升级时框架按 manifest 同步 `name` / `icon` / `path` / `code`，保留管理员改过的排序、显示与否与启用状态；因此若管理员改过访问前缀，升级后菜单链接会被重置为 manifest 默认值 `/pic-compress`，重新保存一次访问设置即可同步回来；
+- `path` 是静态默认值，与 `access_settings` 组 `access_path` 默认值 `pic-compress` 保持一致；若调整默认访问前缀，需同步修改 manifest 的 `access_path` 默认值与 `home_menus[0].path`（以及 `Config/imagetool.php` 的默认值）。
+
+### 4.3 前台页面与默认参数
 
 `Home\ToolController::index()` 通过 `SettingsService` 读取 `front_*` 配置并收敛为 `frontConfig`（非法格式回退 `jpeg`、画质收敛 50–100、比例收敛 1–500、宽高非正数视为留空），与格式选项列表、站点名（`site_name`）、统计代码（`site_analytics`）、资源版本号（css/js 文件 mtime）、编码器根地址一起传给 `Views/Home/index.blade.php`。
 
