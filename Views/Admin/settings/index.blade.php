@@ -29,7 +29,33 @@
         }
         .bottom-bar .layui-btn { margin-left: 10px; }
         .pear-container { padding-bottom: 64px; }
+        /* 根路径冲突提示：红字展示占用根路径 / 的其他应用 */
+        .it-conflict { color: #ff5722; line-height: 24px; padding: 4px 0; }
+        .it-conflict b { font-weight: 600; }
     </style>
+    @php
+        // 前台工具默认值（后台未保存过时回退配置文件默认值，避免出现空白）
+        $frontFormat = $configs['front_format'] ?? 'jpeg';
+        $frontQuality = $configs['front_quality'] ?? '75';
+        $frontResizeEnabled = ($configs['front_resize_enabled'] ?? '0') === '1';
+        $frontResizeMode = $configs['front_resize_mode'] ?? 'scale';
+        $frontScale = $configs['front_scale'] ?? '100';
+        $frontWidth = $configs['front_width'] ?? '';
+        $frontHeight = $configs['front_height'] ?? '';
+        $accessMode = $configs['access_mode'] ?? 'path';
+        $accessPath = $configs['access_path'] ?? 'pic-compress';
+        $accessDomain = $configs['access_domain'] ?? '';
+        $frontFormatOptions = [
+            'jpeg' => 'JPG',
+            'png' => 'PNG',
+            'avif' => 'AVIF',
+            'jxl' => 'JXL',
+            'webp' => 'WEBP',
+            'gif' => 'GIF',
+            'webp animated' => '动态 WEBP',
+            'apng' => 'APNG',
+        ];
+    @endphp
     @include('admin.partials.permission-script')
 </head>
 <body>
@@ -43,6 +69,8 @@
                 <ul class="layui-tab-title">
                     <li class="layui-this">压缩参数</li>
                     <li>执行策略</li>
+                    <li>前台工具</li>
+                    <li>访问设置</li>
                 </ul>
                 <div class="layui-tab-content">
 
@@ -154,6 +182,138 @@
                         </div>
                     </div>
 
+                    {{-- 前台工具：在线压缩页的默认格式 / 画质 / 尺寸设置默认值 --}}
+                    <div class="layui-tab-item">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">默认格式<i class="layui-icon layui-icon-tips field-tips" data-tips="访客打开在线压缩工具时默认选中的输出格式；JPG、WebP、AVIF、JXL 受质量滑块影响，PNG / GIF / APNG 为无损或调色板输出"></i></label>
+                            <div class="layui-input-block">
+                                <div style="width:260px;">
+                                    <select id="front_format" name="front_format">
+                                        @foreach ($frontFormatOptions as $value => $label)
+                                            <option value="{{ $value }}" {{ $frontFormat === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">默认画质<i class="layui-icon layui-icon-tips field-tips" data-tips="在线压缩工具质量滑块的默认值，范围 50-100；数值越高画质越好、体积越大，推荐 75 左右"></i></label>
+                            <div class="layui-input-block">
+                                <div class="layui-input-inline it-input-sm">
+                                    <input type="number" id="front_quality" name="front_quality"
+                                           value="{{ $frontQuality }}"
+                                           min="50" max="100" placeholder="50 - 100"
+                                           lay-verify="required|number" autocomplete="off" class="layui-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">尺寸开关<i class="layui-icon layui-icon-tips field-tips" data-tips="开启后，访客打开页面时「尺寸设置」默认处于打开状态，可直接按比例缩放或自定义宽高；关闭时访客需自行打开"></i></label>
+                            <div class="layui-input-block">
+                                <input type="checkbox" id="front_resize_enabled" name="front_resize_enabled"
+                                       lay-skin="switch" lay-text="开启|关闭" lay-filter="frontResizeEnabled"
+                                       {{ $frontResizeEnabled ? 'checked' : '' }}>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item it-front-resize-item" @if (! $frontResizeEnabled) style="display:none" @endif>
+                            <label class="layui-form-label">缩放模式<i class="layui-icon layui-icon-tips field-tips" data-tips="尺寸设置的默认调整方式：按比例缩放（整批图片统一按百分比缩放），或自定义尺寸（指定输出宽度与高度）"></i></label>
+                            <div class="layui-input-block">
+                                <div style="width:260px;">
+                                    <select id="front_resize_mode" name="front_resize_mode">
+                                        <option value="scale" {{ $frontResizeMode === 'scale' ? 'selected' : '' }}>按比例缩放</option>
+                                        <option value="custom" {{ $frontResizeMode === 'custom' ? 'selected' : '' }}>自定义尺寸</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item it-front-resize-item" @if (! $frontResizeEnabled) style="display:none" @endif>
+                            <label class="layui-form-label">默认比例<i class="layui-icon layui-icon-tips field-tips" data-tips="按比例缩放模式下的默认百分比，范围 1-500；100 表示保持原始尺寸，50 表示缩小到一半"></i></label>
+                            <div class="layui-input-block">
+                                <div class="layui-input-inline it-input-sm">
+                                    <input type="number" id="front_scale" name="front_scale"
+                                           value="{{ $frontScale }}"
+                                           min="1" max="500" placeholder="1 - 500"
+                                           lay-verify="required|number" autocomplete="off" class="layui-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item it-front-resize-item" @if (! $frontResizeEnabled) style="display:none" @endif>
+                            <label class="layui-form-label">默认宽度<i class="layui-icon layui-icon-tips field-tips" data-tips="自定义尺寸模式下的默认宽度（像素），范围 0-9999；留空表示不预填，访客自行输入"></i></label>
+                            <div class="layui-input-block">
+                                <div class="layui-input-inline it-input-sm">
+                                    <input type="number" id="front_width" name="front_width"
+                                           value="{{ $frontWidth }}"
+                                           min="0" max="9999" placeholder="留空表示不预填"
+                                           autocomplete="off" class="layui-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item it-front-resize-item" @if (! $frontResizeEnabled) style="display:none" @endif>
+                            <label class="layui-form-label">默认高度<i class="layui-icon layui-icon-tips field-tips" data-tips="自定义尺寸模式下的默认高度（像素），范围 0-9999；留空表示不预填，只填一边时前台会按原图比例自动计算另一边"></i></label>
+                            <div class="layui-input-block">
+                                <div class="layui-input-inline it-input-sm">
+                                    <input type="number" id="front_height" name="front_height"
+                                           value="{{ $frontHeight }}"
+                                           min="0" max="9999" placeholder="留空表示不预填"
+                                           autocomplete="off" class="layui-input">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- 访问设置：前台访问方式 --}}
+                    <div class="layui-tab-item">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">访问模式<i class="layui-icon layui-icon-tips field-tips" data-tips="路径前缀：前台挂在 /路径前缀 下，与站点其他页面共存（推荐）；子域名绑定：前台独占指定域名根路径；根路径：前台占用站点根路径 /，仅当根路径未被其他应用占用时可用"></i></label>
+                            <div class="layui-input-block">
+                                <div style="width:260px;">
+                                    <select id="access_mode" name="access_mode" lay-filter="accessMode">
+                                        <option value="path" {{ $accessMode === 'path' ? 'selected' : '' }}>路径前缀（推荐）</option>
+                                        <option value="domain" {{ $accessMode === 'domain' ? 'selected' : '' }}>子域名绑定</option>
+                                        <option value="root" {{ $accessMode === 'root' ? 'selected' : '' }}>根路径</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item" id="access-path-item" @if ($accessMode !== 'path') style="display:none" @endif>
+                            <label class="layui-form-label">路径前缀<i class="layui-icon layui-icon-tips field-tips" data-tips="访问模式为路径前缀时生效，如填 pic-compress 则前台地址为 https://站点域名/pic-compress；只能包含字母、数字、短横线和下划线，且以字母或数字开头"></i></label>
+                            <div class="layui-input-block">
+                                <div class="layui-input-inline" style="width:260px;">
+                                    <input type="text" id="access_path" name="access_path"
+                                           value="{{ $accessPath }}"
+                                           maxlength="50" placeholder="如 pic-compress"
+                                           autocomplete="off" class="layui-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item" id="access-domain-item" @if ($accessMode !== 'domain') style="display:none" @endif>
+                            <label class="layui-form-label">绑定域名<i class="layui-icon layui-icon-tips field-tips" data-tips="访问模式为子域名绑定时生效，填写完整域名（如 pic.example.com），多个域名用英文逗号分隔；请先将域名解析到本站并在服务器绑定该域名"></i></label>
+                            <div class="layui-input-block">
+                                <div class="layui-input-inline" style="width:320px;">
+                                    <input type="text" id="access_domain" name="access_domain"
+                                           value="{{ $accessDomain }}"
+                                           maxlength="500" placeholder="如 pic.example.com，多个用英文逗号分隔"
+                                           autocomplete="off" class="layui-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item" id="root-conflict-item" style="display:none">
+                            <label class="layui-form-label">访问冲突</label>
+                            <div class="layui-input-block">
+                                <div id="root-conflict" class="it-conflict"></div>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
 
@@ -232,22 +392,119 @@ layui.use(['form', 'layer', 'jquery'], function () {
 
     // 原生 reset 只还原 input，Layui 渲染出的 switch/select 外观需重新渲染才会同步
     $('form.layui-form').on('reset', function () {
-        setTimeout(function () { form.render(); }, 0);
+        setTimeout(function () {
+            form.render();
+            syncFrontResize();
+            syncAccessMode();
+        }, 0);
     });
 
+    /* ===== 前台工具：尺寸开关控制「缩放模式 / 默认比例 / 默认宽度 / 默认高度」显隐 ===== */
+    function syncFrontResize() {
+        var on = $('#front_resize_enabled').is(':checked');
+        $('.it-front-resize-item').toggle(on);
+    }
+
+    form.on('switch(frontResizeEnabled)', function () {
+        syncFrontResize();
+    });
+
+    /* ===== 访问设置：按访问模式显示对应字段，切到根路径时检测冲突 ===== */
+    var rootConflict = [];
+
+    function renderRootConflict(list) {
+        rootConflict = list || [];
+        var $box = $('#root-conflict');
+        var $item = $('#root-conflict-item');
+        if (!rootConflict.length) {
+            $box.html('');
+            $item.hide();
+            return;
+        }
+        var names = [];
+        $.each(rootConflict, function (i, c) {
+            names.push('「' + c.app + '」（' + c.path + (c.title ? ' · ' + c.title : '') + '）');
+        });
+        $box.html('根路径 / 已被以下应用占用：<br><b>' + names.join('<br>') + '</b><br>请先将对方应用改为路径前缀或子域名绑定，或为图片压缩选择其他访问方式。');
+        $item.show();
+    }
+
+    function loadRootConflict(callback) {
+        $.ajax({
+            url: API + '/settings',
+            type: 'GET',
+            success: function (res) {
+                var list = (res && res.data && res.data.root_conflict) ? res.data.root_conflict : [];
+                renderRootConflict(list);
+                if (typeof callback === 'function') { callback(list); }
+            },
+            error: function () {
+                renderRootConflict([]);
+                if (typeof callback === 'function') { callback([]); }
+            }
+        });
+    }
+
+    function syncAccessMode() {
+        var mode = $('#access_mode').val();
+        $('#access-path-item').toggle(mode === 'path');
+        $('#access-domain-item').toggle(mode === 'domain');
+        if (mode === 'root') {
+            loadRootConflict();
+        } else {
+            $('#root-conflict-item').hide();
+            $('#root-conflict').html('');
+            rootConflict = [];
+        }
+    }
+
+    form.on('select(accessMode)', function () {
+        syncAccessMode();
+    });
+
+    // 页面初始化时同步一次显隐（防止后台已保存为根路径时未展示冲突）
+    syncFrontResize();
+    syncAccessMode();
+
     form.on('submit(save)', function (data) {
+        // 访问模式为根路径且存在冲突时直接拦截保存
+        if ($('#access_mode').val() === 'root' && rootConflict.length) {
+            layer.msg('根路径 / 已被其他应用占用，请先处理冲突或改用其他访问方式', { icon: 2 });
+            return false;
+        }
+
         var btn = $(data.elem);
         var originalHtml = btn.html();
+
+        // 收集表单字段；checkbox switch 未勾选时 Layui 不会提交，显式补 '0'
+        var payload = $.extend({}, data.field);
+        @foreach (['delete_original', 'skip_webp', 'keep_exif_orientation', 'front_resize_enabled'] as $switchKey)
+        payload['{{ $switchKey }}'] = $('#' + '{{ $switchKey }}').is(':checked') ? '1' : '0';
+        @endforeach
+
         btn.prop('disabled', true)
             .html('<i class="layui-icon layui-icon-loading layui-anim layui-anim-rotate layui-anim-loop"></i> 保存中…');
 
         $.ajax({
             url: API + '/settings',
             type: 'PUT',
-            data: data.field,
+            data: payload,
             success: function (res) {
                 btn.prop('disabled', false).html(originalHtml);
-                layer.msg(res.message || (res.code === 0 ? '保存成功' : '保存失败'), { icon: res.code === 0 ? 1 : 2 });
+                if (res && res.code === 0) {
+                    layer.msg(res.message || '保存成功', { icon: 1 });
+                    return;
+                }
+                if (res && res.data && res.data.conflicts) {
+                    renderRootConflict(res.data.conflicts);
+                }
+                var failText = (res && res.data && typeof res.data === 'object' && !Array.isArray(res.data) && !res.data.conflicts)
+                    ? (function () {
+                        var first = Object.keys(res.data)[0];
+                        return first && res.data[first] && res.data[first][0] ? res.data[first][0] : null;
+                    })()
+                    : null;
+                layer.msg(failText || (res && res.message) || '保存失败', { icon: 2, time: 3000 });
             },
             error: function (xhr) {
                 btn.prop('disabled', false).html(originalHtml);

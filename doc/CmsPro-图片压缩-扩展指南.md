@@ -1,7 +1,7 @@
 # CmsPro-图片压缩-扩展指南
 
-> 文档版本：1.0.1 | 更新日期：2026-12-04
-> 应用版本：1.0.1 | 应用 ID：`cmspro.imagetool` | 命名空间：`App\Apps\CmsproImagetool`
+> 文档版本：1.1.0 | 更新日期：2026-12-21
+> 应用版本：1.1.0 | 应用 ID：`cmspro.imagetool` | 命名空间：`App\Apps\CmsproImagetool`
 
 ---
 
@@ -9,11 +9,17 @@
 
 ```
 app/Apps/CmsproImagetool/
-├── manifest.json                     应用声明（菜单、配置组、权限）
-├── ServiceProvider.php               路由与视图命名空间注册
-├── Install.php                       安装 / 升级 / 卸载（执行 Migrations）
+├── manifest.json                     应用声明（菜单、配置组、权限、home_routes）
+├── ServiceProvider.php               后台路由 + 前台路由（按访问模式注册）+ 视图命名空间
+├── Install.php                       安装 / 升级 / 卸载（执行 Migrations + 配置项三向同步）
 ├── icon.svg                          应用图标
 ├── .exportignore                     导出排除规则（.git/ 与 Tests/）
+├── Assets/                           前台静态资源（安装 / 升级时发布到 public/apps/cmspro.imagetool）
+│   ├── css/app.css                   前台主题样式（Tailwind 编译产物 + 极简页补充样式）
+│   ├── img/favicon.svg               站点图标
+│   └── js/
+│       ├── app.js                    前台压缩工具脚本（无框架依赖，全部本地处理）
+│       └── vendor/                   本地自托管编码器（@jsquash/avif、@jsquash/jxl、gifenc、upng-js、pako）
 ├── Config/
 │   └── imagetool.php                 默认配置（config_items 缺失时的回退值）
 ├── Migrations/
@@ -22,28 +28,34 @@ app/Apps/CmsproImagetool/
 │   ├── CompressTask.php              任务模型
 │   └── CompressItem.php              明细模型
 ├── Routes/
-│   └── admin.php                     页面路由 + /api 前缀接口（按操作挂权限中间件）
+│   ├── admin.php                     后台页面路由 + /api 前缀接口（按操作挂权限中间件）
+│   └── home.php                      前台路由（仅一个工具页，外层 web 中间件）
 ├── Http/Middleware/
 │   ├── EnsureAppPermission.php       应用级权限校验（走 AdminUser::hasPermission）
 │   └── ForceJsonResponse.php         强制 Accept: application/json，保证校验失败返回 JSON
-├── Controllers/Admin/
-│   ├── TaskController.php            工作台、扫描、预检、执行、回滚
-│   └── SettingController.php         设置页与保存
+├── Controllers/
+│   ├── Admin/
+│   │   ├── TaskController.php        工作台、扫描、预检、执行、回滚
+│   │   └── SettingController.php     设置页、读取接口与保存（含访问设置校验与根路径冲突检测）
+│   └── Home/
+│       └── ToolController.php        前台在线压缩工具页渲染（注入后台默认参数）
 ├── Services/
 │   ├── CompressorService.php         GD 编解码与 WebP 输出
-│   ├── ExifOrientation.php（Support）EXIF 方向解析与像素变换
 │   ├── ScannerService.php            候选筛选与目标路径推导
 │   ├── PreflightService.php          预检与任务计数刷新
 │   ├── TaskService.php               分批执行、单条执行、回滚
 │   ├── ReferenceScanner.php          业务表引用扫描与替换
 │   ├── DiskService.php               磁盘路径解析
-│   └── SettingsService.php           配置读取（直查 config_items）
+│   └── SettingsService.php           配置读取（直查 config_items，含前台参数与访问设置键）
 ├── Support/
 │   └── ExifOrientation.php
-├── Views/Admin/
-│   ├── tasks/index.blade.php         压缩工作台（三步式）
-│   ├── tasks/logs.blade.php          任务记录
-│   └── settings/index.blade.php      应用设置
+├── Views/
+│   ├── Admin/
+│   │   ├── tasks/index.blade.php     压缩工作台（三步式）
+│   │   ├── tasks/logs.blade.php      任务记录
+│   │   └── settings/index.blade.php  应用设置（压缩参数 / 执行策略 / 前台工具 / 访问设置）
+│   └── Home/
+│       └── index.blade.php           前台在线压缩工具页（极简工具页）
 ├── Tests/                            不随应用导出
 └── doc/                              本文档所在目录
 ```
@@ -212,6 +224,7 @@ public function flush(): void;
 | GET | `/api/tasks` | 任务列表（layui table 格式） | 登录即可 |
 | GET | `/api/tasks/{id}` | 任务详情 | 登录即可 |
 | GET | `/api/tasks/{id}/items` | 任务明细（layui table 格式） | 登录即可 |
+| GET | `/api/settings` | 读取全部设置值 + 根路径冲突信息 `root_conflict` | `cmspro.imagetool.setting` |
 | POST | `/api/scan` | 扫描候选并建任务 | `cmspro.imagetool.scan` |
 | POST | `/api/preflight` | 预检一批（默认 10 条） | `cmspro.imagetool.scan` |
 | POST | `/api/execute` | 执行一批（默认 3 条） | `cmspro.imagetool.execute` |
@@ -225,6 +238,28 @@ public function flush(): void;
 - layui table 列表接口例外，按表格协议返回 `{code, message, count, data}`，由 `TaskController::tableJson()` 统一封装。
 - 分页参数统一 `page` + `per_page`（前端 `table.render` 用 `request.limitName` 对齐），后端不读 `limit`。
 - 权限中间件为何不用框架的 `permission`：`CheckPermission` 按 `api/admin/` 前缀推导权限码，本应用前缀不匹配；框架也未注册 Gate，`can:` 不可用，因此应用自建 `EnsureAppPermission` 走 `AdminUser::hasPermission()`。
+
+### 4.1 前台路由与访问模式
+
+前台只有一个页面路由（`Routes/home.php`）：`GET /` → `Home\ToolController@index`，路由名 `cmspro.imagetool.home.index`，`manifest.json` 的 `home_routes` 声明为 `{"/": "在线图片压缩"}`。
+
+`ServiceProvider::registerHomeRoutes()` 在应用启动时读取数据库配置项 `app_cmspro_imagetool_access_mode` 决定注册方式（安装前表不存在时静默回退默认值）：
+
+| access_mode | 注册方式 | 说明 |
+|-------------|----------|------|
+| `path`（默认） | `Route::prefix(access_path)` | access_path 为空时回退 `pic-compress` |
+| `domain` | `Route::domain(每个逗号分隔域名)` | access_domain 为空时不注册任何前台路由 |
+| `root` | 直接挂在 `/` | 仅当未被其他已启用应用占用时才允许保存此模式 |
+
+- 三种模式都只挂 `web` 中间件，游客可访问；
+- 其他应用是否占用根路径的判定：只统计 `status = enabled`、`home_routes` 含 `/` 的应用；其访问模式优先读 `app_{normalized}_access_mode` 配置项，未写库时取其 manifest 中 `access_settings` 组 `access_mode` 默认值，两者都没有的旧应用视为固定占用根路径；
+- 保存设置后调用 `route:clear` 与 `config:clear`，前台刷新即按新访问方式生效。
+
+### 4.2 前台页面与默认参数
+
+`Home\ToolController::index()` 通过 `SettingsService` 读取 `front_*` 配置并收敛为 `frontConfig`（非法格式回退 `jpeg`、画质收敛 50–100、比例收敛 1–500、宽高非正数视为留空），与格式选项列表、站点名（`site_name`）、统计代码（`site_analytics`）、资源版本号（css/js 文件 mtime）、编码器根地址一起传给 `Views/Home/index.blade.php`。
+
+前台脚本 `Assets/js/app.js` 启动时读取 `window.IMAGETOOL_CONFIG` 写入状态并同步控件，再绑定交互；`window.IMAGETOOL_ASSET_BASE` 指向 `public/apps/cmspro.imagetool/js/vendor`，AVIF / JXL / GIF / APNG 编码器全部从该本地路径动态 `import()`，不引用任何外部 CDN。
 
 ---
 
@@ -278,12 +313,17 @@ if ($result['ok']) {
 
 ### 5.5 新增配置项
 
-1. `manifest.json` 的 `config_groups[].items` 增加条目；
+1. `manifest.json` 的 `config_groups[].items` 增加条目（字段长度按系统表列宽自检，标签文案 ≤5 个汉字）；
 2. `Config/imagetool.php` 增加同名默认值；
 3. `SettingsService::KEYS` 增加键名；
-4. `SettingController::ALLOWED_KEYS` 与 `update()` 的 `validate()` 增加校验；
-5. 视图 `Views/Admin/settings/index.blade.php` 增加表单项；
-6. 升级时改 `manifest.json` 的 `version`，`Install::upgrade()` 会重跑迁移。
+4. `SettingController::ALLOWED_KEYS` 与 `update()` 的 `validate()` 增加校验（旧字段保持必填，新字段用 `sometimes` / `nullable` 保持向后兼容）；
+5. 视图 `Views/Admin/settings/index.blade.php` 增加表单项（字段说明只放 `field-tips` 的 `data-tips`）；
+6. 升级时改 `manifest.json` 的 `version`：`Install::upgrade()` 重跑迁移并执行 `seedDefaultConfigs()` 三向同步（新增配置组 / 配置项写默认值，已存在只刷新结构保留已保存的 value，manifest 已移除的孤儿项与空组自动清理）；卸载时 `removeConfigs()` 全量清理。
+
+### 5.6 前台输出格式与尺寸逻辑
+
+- **新增输出格式**：`Home\ToolController::FORMATS` 加选项 → `Views/Home/index.blade.php` 格式单选组自动渲染 → `Assets/js/app.js` 的 `FORMATS` 白名单与 `encodeCanvas()` 增加编码分支 → `manifest.json` 中 `front_format` 的 options 与 `SettingController::FRONT_FORMATS` 同步追加；如需新编码器，把单线程版本放入 `Assets/js/vendor/` 并在 `CODECS` 中登记路径。
+- **修改尺寸算法**：`app.js` 的 `computeTargetSize()` 是唯一入口，按比例缩放与自定义尺寸（含锁定宽高比、单边留空）都在此计算；`applyResizeUI()` 负责两种模式的显隐与锁定图标状态。
 
 ---
 
@@ -306,6 +346,11 @@ php artisan test app/Apps/CmsproImagetool/Tests/Feature/TaskFlowTest.php
 | `Tests/Feature/ReferenceScannerTest.php` | 表/列发现、引用命中、替换、JSON 斜杠转义、相似名不误伤 |
 | `Tests/Feature/TaskFlowTest.php` | 端到端：扫描→预检→压缩→附件改 webp→业务表改 webp→回滚 |
 | `Tests/Feature/TaskControllerTest.php` | 鉴权、页面渲染、设置落库、参数校验 |
+| `Tests/Feature/PermissionTest.php` | 4 条权限：超管放行、无角色 403、仅扫描权限不可执行、设置权限、只读接口 |
+| `Tests/Feature/FrontToolPageTest.php` | 前台工具页：游客访问、极简结构无外链、静态资源本地化、后台默认参数注入、非法值回退 |
+| `Tests/Feature/FrontAccessModeTest.php` | 访问模式路由注册：路径前缀（含斜杠归一化 / 空值回退 / 空前缀）、多域名绑定、未填域名不注册、根路径 |
+| `Tests/Feature/SettingAccessSettingsTest.php` | 设置页四个 Tab 字段、前台参数与访问设置保存 / 校验、域名归一化、根路径冲突拦截与放行、设置权限 |
+| `Tests/Feature/InstallConfigSeedTest.php` | 安装三向同步写入 3 组 18 项配置、升级保留已保存值并补新增项 / 清理孤儿项、卸载清理 |
 
 测试运行在 `sqlite :memory:`（由 `phpunit.xml` 锁定），**不要**用 `--no-configuration` 或直调 `vendor/bin/phpunit`，否则清库类 Trait 会作用到真实数据库。
 
@@ -319,3 +364,7 @@ php artisan test app/Apps/CmsproImagetool/Tests/Feature/TaskFlowTest.php
 4. **删除原图必须在事务提交之后**：事务回滚了但文件已删，将无法恢复。
 5. **LIKE 转义用 `!`**：不要改回反斜杠——MySQL 的字面量与 SQLite 的默认行为不一致，会导致 JSON 转义形式的地址替换失败。
 6. **迁移里的 `ALTER TABLE ... COMMENT` 必须判驱动**：SQLite 不支持该语法，会中断后续建表。
+7. **前台静态资源发布**：`Assets/` 目录由框架安装 / 升级时发布到 `public/apps/cmspro.imagetool`，前台页面用 `asset('apps/cmspro.imagetool/...')` 引用；不要在前台视图里写死绝对路径或引用外部 CDN。
+8. **`Assets/js/vendor/` 编码器升级**：只保留单线程（无 `_mt`）WASM 变体避免 COOP/COEP 依赖；引入后需确认文件内无任何 CDN 域名或 `/npm/` 绝对路径，并同步 `Assets/js/vendor/README.md` 的来源表。
+9. **`.exportignore` 排除目录必须带尾部 `/`**（`.git/`、`Tests/`），否则目录模式会退化为文件模式导致排除失效；发布前用 `unzip -l 导出包.zip | grep '\.git/'` 实物验证。
+10. **设置页的 `front_resize_enabled` 开关**：Layui 未勾选的 checkbox 不会进入 `data.field`，视图提交前已显式补 `'0'`；后端 `update()` 对该键采用「提交了才保存」语义，保持只提交旧字段的调用方兼容。

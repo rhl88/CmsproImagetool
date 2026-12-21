@@ -13,9 +13,8 @@ use App\Models\ConfigItem;
  */
 class SettingsService
 {
-    private const PREFIX = 'app_cmspro_imagetool_';
-
     private const KEYS = [
+        // 后台服务端批量压缩策略
         'min_size_kb',
         'quality',
         'delete_original',
@@ -24,7 +23,22 @@ class SettingsService
         'keep_exif_orientation',
         'scan_scope',
         'max_scan_items',
+        // 前台在线压缩工具默认参数
+        'front_format',
+        'front_quality',
+        'front_resize_enabled',
+        'front_resize_mode',
+        'front_scale',
+        'front_width',
+        'front_height',
+        // 前台访问设置
+        'access_mode',
+        'access_path',
+        'access_domain',
     ];
+
+    /** 配置项前缀（与管理端 SettingController 保持一致） */
+    public const PREFIX = 'app_cmspro_imagetool_';
 
     /** @var array<string, mixed>|null */
     private ?array $cache = null;

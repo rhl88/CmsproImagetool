@@ -51,7 +51,9 @@ Route::prefix('api')->middleware([ForceJsonResponse::class])->group(function () 
     Route::post('/rollback', [TaskController::class, 'apiRollback'])
         ->middleware(EnsureAppPermission::class.':cmspro.imagetool.rollback');
 
-    // 应用设置
+    // 应用设置：读取（含根路径冲突检测）与保存
+    Route::get('/settings', [SettingController::class, 'settings'])
+        ->middleware(EnsureAppPermission::class.':cmspro.imagetool.setting');
     Route::put('/settings', [SettingController::class, 'update'])
         ->middleware(EnsureAppPermission::class.':cmspro.imagetool.setting');
 });

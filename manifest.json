@@ -1,8 +1,8 @@
 {
     "id": "cmspro.imagetool",
     "name": "图片压缩",
-    "description": "批量扫描附件表中的图片，服务端转 WebP 压缩，执行前预检引用关系，压缩后同步更新附件记录与应用数据表中的图片地址",
-    "version": "1.0.1",
+    "description": "批量压缩站点附件图片为 WebP 并同步替换业务引用；同时提供前台在线图片压缩工具，浏览器本地批量压缩、格式转换与按比例/自定义尺寸调整",
+    "version": "1.1.0",
     "author": "CmsPro",
     "icon": "fa fa-compress",
     "require": {
@@ -116,8 +116,112 @@
                     "tips": "auto：附件带 app_id 时只扫描该应用的 app_ 数据表，无 app_id 时扫描全部；all：始终扫描全部应用数据表"
                 }
             ]
+        },
+        {
+            "name": "front_settings",
+            "title": "前台工具设置",
+            "items": [
+                {
+                    "name": "front_format",
+                    "title": "默认格式",
+                    "type": "select",
+                    "value": "jpeg",
+                    "options": [
+                        { "label": "JPG", "value": "jpeg" },
+                        { "label": "PNG", "value": "png" },
+                        { "label": "AVIF", "value": "avif" },
+                        { "label": "JXL", "value": "jxl" },
+                        { "label": "WEBP", "value": "webp" },
+                        { "label": "GIF", "value": "gif" },
+                        { "label": "动态 WEBP", "value": "webp animated" },
+                        { "label": "APNG", "value": "apng" }
+                    ],
+                    "tips": "前台在线压缩工具打开时默认选中的输出格式"
+                },
+                {
+                    "name": "front_quality",
+                    "title": "默认画质",
+                    "type": "number",
+                    "value": "75",
+                    "tips": "前台压缩质量默认值，范围 50-100，数值越高画质越好体积越大"
+                },
+                {
+                    "name": "front_resize_enabled",
+                    "title": "尺寸开关",
+                    "type": "switch",
+                    "value": "0",
+                    "tips": "前台「尺寸设置」默认是否开启；开启后访客可直接按比例缩放或自定义宽高"
+                },
+                {
+                    "name": "front_resize_mode",
+                    "title": "缩放模式",
+                    "type": "select",
+                    "value": "scale",
+                    "options": [
+                        { "label": "按比例缩放", "value": "scale" },
+                        { "label": "自定义尺寸", "value": "custom" }
+                    ],
+                    "tips": "前台「尺寸设置」默认使用的调整方式：按比例缩放，或自定义宽度与高度"
+                },
+                {
+                    "name": "front_scale",
+                    "title": "默认比例",
+                    "type": "number",
+                    "value": "100",
+                    "tips": "按比例缩放模式下的默认百分比，范围 1-500，100 表示保持原始尺寸"
+                },
+                {
+                    "name": "front_width",
+                    "title": "默认宽度",
+                    "type": "number",
+                    "value": "",
+                    "tips": "自定义尺寸模式下的默认宽度（像素），留空表示不预填，范围 0-9999"
+                },
+                {
+                    "name": "front_height",
+                    "title": "默认高度",
+                    "type": "number",
+                    "value": "",
+                    "tips": "自定义尺寸模式下的默认高度（像素），留空表示不预填，范围 0-9999"
+                }
+            ]
+        },
+        {
+            "name": "access_settings",
+            "title": "访问设置",
+            "items": [
+                {
+                    "name": "access_mode",
+                    "title": "访问模式",
+                    "type": "select",
+                    "value": "path",
+                    "options": [
+                        { "label": "路径前缀（推荐）", "value": "path" },
+                        { "label": "子域名绑定", "value": "domain" },
+                        { "label": "根路径", "value": "root" }
+                    ],
+                    "tips": "前台压缩工具的访问方式：路径前缀（如 /pic-compress）、绑定独立子域名、或占用站点根路径 /"
+                },
+                {
+                    "name": "access_path",
+                    "title": "路径前缀",
+                    "type": "text",
+                    "value": "pic-compress",
+                    "tips": "访问模式为路径前缀时生效，只能包含字母、数字、短横线与下划线，且以字母或数字开头"
+                },
+                {
+                    "name": "access_domain",
+                    "title": "绑定域名",
+                    "type": "text",
+                    "value": "",
+                    "tips": "访问模式为子域名绑定时生效，填写完整域名（如 pic.example.com），多个域名用英文逗号分隔"
+                }
+            ]
         }
     ],
+    "home_routes": {
+        "/": "在线图片压缩"
+    },
     "permissions": [
         {
             "code": "cmspro.imagetool.scan",
