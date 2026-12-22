@@ -1,8 +1,9 @@
 @php
     /**
-     * 在线图片压缩 · 前台极简工具页
+     * 在线图片压缩 · 前台工具页
      *
-     * 页面只保留：标题 + 工具本体 + 简要说明，不带站点头部 / 页脚 / FAQ / 外链菜单。
+     * 顶部为公开站点栏（主站导航 + 前台账号登录/注册/登录后状态），
+     * 主体为标题 + 工具本体 + 简要说明，不带页脚 / FAQ / 外链菜单。
      * 所有图片处理在浏览器本地完成；编码器静态资源由应用 Assets 本地提供。
      *
      * @var array<string, mixed> $frontConfig 后台「前台工具」设置项解析后的默认值
@@ -25,12 +26,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>在线图片压缩 - {{ $siteName }}</title>
     <meta name="description" content="免费在线图片压缩工具，支持 JPG、PNG、WebP、AVIF、JXL、GIF、动态 WebP、APNG 批量压缩与格式转换，可按比例缩放或自定义宽高。图片在浏览器本地处理，无需上传服务器。">
     <link rel="icon" type="image/svg+xml" href="{{ asset('apps/cmspro.imagetool/img/favicon.svg') }}">
+    <link rel="stylesheet" href="{{ asset('CmsProUi/font-awesome/4.7.0/css/font-awesome.min.css') }}">
     <link rel="stylesheet" href="{{ asset('apps/cmspro.imagetool/css/app.css') }}?v={{ $assetVersion }}">
+    @include('cmspro.imagetool::Partials.public-site-bar-style')
 </head>
 <body>
+@include('cmspro.imagetool::Partials.public-site-bar')
 <div class="it-page">
     <header class="it-head">
         <h1 class="it-title">在线图片压缩</h1>

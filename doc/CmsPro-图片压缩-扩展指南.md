@@ -1,7 +1,7 @@
 # CmsPro-图片压缩-扩展指南
 
-> 文档版本：1.1.1 | 更新日期：2026-12-21
-> 应用版本：1.1.1 | 应用 ID：`cmspro.imagetool` | 命名空间：`App\Apps\CmsproImagetool`
+> 文档版本：1.1.2 | 更新日期：2026-12-22
+> 应用版本：1.1.2 | 应用 ID：`cmspro.imagetool` | 命名空间：`App\Apps\CmsproImagetool`
 
 ---
 
@@ -46,6 +46,7 @@ app/Apps/CmsproImagetool/
 │   ├── TaskService.php               分批执行、单条执行、回滚
 │   ├── ReferenceScanner.php          业务表引用扫描与替换
 │   ├── DiskService.php               磁盘路径解析
+│   ├── PublicSiteHeaderService.php   公开页顶部站点栏数据（主站菜单 + 前台账号状态）
 │   └── SettingsService.php           配置读取（直查 config_items，含前台参数与访问设置键）
 ├── Support/
 │   └── ExifOrientation.php
@@ -54,8 +55,11 @@ app/Apps/CmsproImagetool/
 │   │   ├── tasks/index.blade.php     压缩工作台（三步式）
 │   │   ├── tasks/logs.blade.php      任务记录
 │   │   └── settings/index.blade.php  应用设置（压缩参数 / 执行策略 / 前台工具 / 访问设置）
+│   ├── Partials/
+│   │   ├── public-site-bar.blade.php       顶部站点栏（导航 + 账号登录/状态）
+│   │   └── public-site-bar-style.blade.php 顶部站点栏样式
 │   └── Home/
-│       └── index.blade.php           前台在线压缩工具页（极简工具页）
+│       └── index.blade.php           前台在线压缩工具页
 ├── Tests/                            不随应用导出
 └── doc/                              本文档所在目录
 ```
@@ -275,7 +279,7 @@ public function flush(): void;
 
 ### 4.3 前台页面与默认参数
 
-`Home\ToolController::index()` 通过 `SettingsService` 读取 `front_*` 配置并收敛为 `frontConfig`（非法格式回退 `jpeg`、画质收敛 50–100、比例收敛 1–500、宽高非正数视为留空），与格式选项列表、站点名（`site_name`）、统计代码（`site_analytics`）、资源版本号（css/js 文件 mtime）、编码器根地址一起传给 `Views/Home/index.blade.php`。
+`Home\ToolController::index()` 通过 `SettingsService` 读取 `front_*` 配置并收敛为 `frontConfig`（非法格式回退 `jpeg`、画质收敛 50–100、比例收敛 1–500、宽高非正数视为留空），并调用 `PublicSiteHeaderService::build($request, Auth::guard('web')->user())` 生成 `siteBar`（主站导航 + 前台账号状态），与格式选项列表、站点名（`site_name`）、统计代码（`site_analytics`）、资源版本号（css/js 文件 mtime）、编码器根地址一起传给 `Views/Home/index.blade.php`。
 
 前台脚本 `Assets/js/app.js` 启动时读取 `window.IMAGETOOL_CONFIG` 写入状态并同步控件，再绑定交互；`window.IMAGETOOL_ASSET_BASE` 指向 `public/apps/cmspro.imagetool/js/vendor`，AVIF / JXL / GIF / APNG 编码器全部从该本地路径动态 `import()`，不引用任何外部 CDN。
 
@@ -365,7 +369,7 @@ php artisan test app/Apps/CmsproImagetool/Tests/Feature/TaskFlowTest.php
 | `Tests/Feature/TaskFlowTest.php` | 端到端：扫描→预检→压缩→附件改 webp→业务表改 webp→回滚 |
 | `Tests/Feature/TaskControllerTest.php` | 鉴权、页面渲染、设置落库、参数校验 |
 | `Tests/Feature/PermissionTest.php` | 4 条权限：超管放行、无角色 403、仅扫描权限不可执行、设置权限、只读接口 |
-| `Tests/Feature/FrontToolPageTest.php` | 前台工具页：游客访问、极简结构无外链、静态资源本地化、后台默认参数注入、非法值回退 |
+| `Tests/Feature/FrontToolPageTest.php` | 前台工具页：游客访问、顶部站点栏（导航 / 登录注册 / 登录后账号状态）、静态资源本地化、后台默认参数注入、非法值回退 |
 | `Tests/Feature/FrontAccessModeTest.php` | 访问模式路由注册：路径前缀（含斜杠归一化 / 空值回退 / 空前缀）、多域名绑定、未填域名不注册、根路径 |
 | `Tests/Feature/SettingAccessSettingsTest.php` | 设置页四个 Tab 字段、前台参数与访问设置保存 / 校验、域名归一化、根路径冲突拦截与放行、设置权限 |
 | `Tests/Feature/InstallConfigSeedTest.php` | 安装三向同步写入 3 组 18 项配置、升级保留已保存值并补新增项 / 清理孤儿项、卸载清理 |

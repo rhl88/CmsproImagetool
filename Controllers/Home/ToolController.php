@@ -2,14 +2,18 @@
 
 namespace App\Apps\CmsproImagetool\Controllers\Home;
 
+use App\Apps\CmsproImagetool\Services\PublicSiteHeaderService;
 use App\Apps\CmsproImagetool\Services\SettingsService;
 use App\Http\Controllers\Controller;
 use App\Models\ConfigItem;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * 前台 · 在线图片压缩工具页
  *
- * 极简工具页：只渲染工具本体与简要说明，不加载站点头部 / 页脚 / FAQ / 外链菜单。
+ * 前台页面：顶部主站导航与前台账号登录/状态栏 + 图片压缩工具本体与使用说明，
+ * 不加载站点页脚 / FAQ / 外链菜单。
  * 图片压缩全部在浏览器本地完成，服务端只负责渲染页面并从后台设置注入默认参数：
  * - 输出格式、默认画质、尺寸设置默认开关 / 模式 / 比例 / 宽高
  * - 页面底部输出系统统计代码 site_analytics（与其他前台应用一致）
@@ -36,7 +40,7 @@ class ToolController extends Controller
     /**
      * 渲染在线压缩工具页
      */
-    public function index(SettingsService $settings)
+    public function index(Request $request, SettingsService $settings, PublicSiteHeaderService $siteHeader)
     {
         $allowedFormats = array_column(self::FORMATS, 'value');
         $format = (string) $settings->string('front_format', 'jpeg');
@@ -67,6 +71,7 @@ class ToolController extends Controller
             'siteAnalytics' => (string) (ConfigItem::where('code', 'site_analytics')->value('value') ?: ''),
             'assetVersion' => $assetVersion,
             'assetBase' => asset('apps/cmspro.imagetool/js/vendor'),
+            'siteBar' => $siteHeader->build($request, Auth::guard('web')->user()),
         ]);
     }
 

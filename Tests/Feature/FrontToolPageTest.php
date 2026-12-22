@@ -3,12 +3,15 @@
 namespace App\Apps\CmsproImagetool\Tests\Feature;
 
 use App\Apps\CmsproImagetool\Tests\CmsproImagetoolTestCase;
+use App\Enums\Status;
 use App\Models\ConfigItem;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 /**
- * 前台在线图片压缩工具页（极简工具页）回归
+ * 前台在线图片压缩工具页回归
  *
- * 覆盖：游客可直接访问、页面结构与文案、静态资源本地自托管、后台默认参数注入。
+ * 覆盖：游客可直接访问、顶部站点导航与账号状态、页面结构与文案、静态资源本地自托管、后台默认参数注入。
  */
 class FrontToolPageTest extends CmsproImagetoolTestCase
 {
@@ -28,22 +31,94 @@ class FrontToolPageTest extends CmsproImagetoolTestCase
             ->assertSee('使用说明');
     }
 
-    public function test_前台页面只保留工具本体不输出站点导航与外部资源(): void
+    public function test_前台页面保留工具本体与顶部站点栏且不输出页脚与常见问题(): void
     {
         $html = $this->get('/pic-compress')->assertOk()->getContent();
 
-        // 极简工具页：不带站点头部 / 页脚 / FAQ / 相关工具
+        // 顶部站点栏：主站导航 + 前台账号登录/注册入口
+        $this->assertStringContainsString('data-it-sitebar', $html);
+        $this->assertStringContainsString('aria-label="主站导航"', $html);
+        $this->assertStringContainsString('class="it-sitebar-login"', $html);
+        $this->assertStringContainsString('class="it-sitebar-register"', $html);
+        $this->assertStringContainsString('<nav', $html);
+        // 不加载页脚 / FAQ / 相关工具
         $this->assertStringNotContainsString('常见问题', $html);
         $this->assertStringNotContainsString('相关工具', $html);
         $this->assertStringNotContainsString('<footer', $html);
-        $this->assertStringNotContainsString('<nav', $html);
 
         // 静态资源全部本地自托管，不引用外部 CDN
         $this->assertStringContainsString('apps/cmspro.imagetool/css/app.css', $html);
         $this->assertStringContainsString('apps/cmspro.imagetool/js/app.js', $html);
         $this->assertStringContainsString('apps/cmspro.imagetool/img/favicon.svg', $html);
         $this->assertStringContainsString('apps/cmspro.imagetool/js/vendor', $html);
+        $this->assertStringContainsString('CmsProUi/font-awesome/4.7.0/css/font-awesome.min.css', $html);
         $this->assertDoesNotMatchRegularExpression('/<(?:script|link)[^>]+(?:src|href)="https?:\/\/(?!localhost|127\.0\.0\.1)[^"]*(?:cdn|jsdelivr|unpkg|cdnjs|googleapis)/i', $html);
+    }
+
+    public function test_游客在顶部站点栏看到登录与注册入口(): void
+    {
+        $this->get('/pic-compress')
+            ->assertOk()
+            ->assertSee('data-it-sitebar', false)
+            ->assertSee('主站首页')
+            ->assertSee('href="/user/login?redirect=%2Fpic-compress"', false)
+            ->assertSee('href="/user/register?redirect=%2Fpic-compress"', false)
+            ->assertSee('class="it-sitebar-login"', false)
+            ->assertSee('class="it-sitebar-register"', false)
+            ->assertDontSee('class="it-sitebar-user"', false)
+            ->assertDontSee('class="it-sitebar-panel"', false);
+    }
+
+    public function test_登录后顶部站点栏展示主站菜单与账号状态(): void
+    {
+        DB::table('admin_menus')->insert([
+            [
+                'name' => '首页',
+                'parent_id' => 0,
+                'type' => 2,
+                'path' => '/',
+                'sort' => 0,
+                'terminal_type' => 'home',
+                'app_id' => 'cmspro.imagetool',
+                'status' => 1,
+                'visible' => 1,
+            ],
+            [
+                'name' => '图片压缩',
+                'parent_id' => 0,
+                'type' => 2,
+                'path' => '/pic-compress',
+                'sort' => 1,
+                'terminal_type' => 'home',
+                'app_id' => 'cmspro.imagetool',
+                'status' => 1,
+                'visible' => 1,
+            ],
+        ]);
+
+        $user = User::create([
+            'username' => 'imagetool_user',
+            'nickname' => '压缩测试用户',
+            'email' => 'imagetool_user@example.com',
+            'password' => bcrypt('password'),
+            'status' => Status::ENABLED,
+        ]);
+        $this->actingAs($user, 'web');
+
+        $this->get('/pic-compress')
+            ->assertOk()
+            ->assertSee('data-it-sitebar', false)
+            ->assertSee('href="/"', false)
+            ->assertSeeText('首页')
+            ->assertSeeText('图片压缩')
+            ->assertSee('class="it-sitebar-link is-active"', false)
+            ->assertSee('data-it-sitebar-user', false)
+            ->assertSeeText('压缩测试用户')
+            ->assertSee('<span class="it-sitebar-panel-role">会员</span>', false)
+            ->assertSee('data-it-sitebar-logout', false)
+            ->assertSee('data-logout-url="/api/user/logout"', false)
+            ->assertDontSee('class="it-sitebar-login"', false)
+            ->assertDontSee('class="it-sitebar-register"', false);
     }
 
     public function test_页面注入默认参数与本地编码器路径(): void
